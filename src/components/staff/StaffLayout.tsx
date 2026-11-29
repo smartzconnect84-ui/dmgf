@@ -188,6 +188,16 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
                 {initialsOf(memberName(data))}
               </div>
             )}
+            {/* The sidebar drawer holds the desktop sign-out; phones get one here. */}
+            <button
+              type="button"
+              onClick={signOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="lg:hidden h-9 w-9 grid place-items-center rounded-lg border border-border text-muted-foreground hover:text-red-600 hover:border-red-300 transition active:scale-95"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           </div>
         </header>
         <main className="flex-1 p-4 lg:p-8 max-w-6xl mx-auto w-full">{children}</main>

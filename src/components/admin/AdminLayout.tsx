@@ -193,6 +193,16 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                 {(data?.displayName || data?.email || "AD").slice(0, 2).toUpperCase()}
               </div>
             )}
+            {/* The sidebar drawer is the desktop sign-out; phones get one in the bar. */}
+            <button
+              type="button"
+              onClick={handleSignOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="lg:hidden h-9 w-9 grid place-items-center rounded-lg border border-border text-muted-foreground hover:text-red-600 hover:border-red-300 transition active:scale-95"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           </div>
         </header>
         <main className="flex-1 p-4 lg:p-8 max-w-6xl mx-auto w-full">{children}</main>

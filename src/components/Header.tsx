@@ -332,6 +332,28 @@ export function Header() {
               <span className="hidden xs:inline">{t("header_cta_donate", "Donate")}</span>
               <span className="xs:hidden">{t("header_cta_give", "Give")}</span>
             </Link>
+            {/* Phones and tablets get the sign-in / sign-out control in the top bar,
+                not only inside the hamburger menu. */}
+            {sessionEmail ? (
+              <button
+                type="button"
+                onClick={signOut}
+                aria-label="Sign out"
+                title={`Sign out ${sessionEmail}`}
+                className="md:hidden h-10 w-10 grid place-items-center text-white/80 rounded-full border border-white/15 hover:text-red-200 hover:border-red-300/50 hover:bg-white/5 transition active:scale-95"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            ) : (
+              <Link
+                to="/auth"
+                aria-label="Staff and admin login"
+                title="Staff & admin login"
+                className="md:hidden h-10 w-10 grid place-items-center text-white/80 rounded-full border border-white/15 hover:text-gold hover:border-gold/60 hover:bg-white/5 transition active:scale-95"
+              >
+                <Lock className="h-4 w-4" />
+              </Link>
+            )}
             <button
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
@@ -415,21 +437,34 @@ export function Header() {
               <Heart className="h-4 w-4" /> {t("header_cta_donate", "Donate")}
             </Link>
           </div>
-          <Link
-            to="/auth"
-            onClick={() => setOpen(false)}
-            className="mt-3 flex items-center justify-center gap-2 py-2.5 border border-white/15 rounded-full text-white/80 text-xs hover:text-gold hover:border-gold/60 transition active:scale-95"
-          >
-            <Lock className="h-3.5 w-3.5" /> {t("header_staff_admin_login", "Staff & Admin Login")}
-          </Link>
-          {sessionEmail && (
-            <button
-              type="button"
-              onClick={signOut}
-              className="mt-2 flex items-center justify-center gap-2 py-2.5 border border-white/15 rounded-full text-white/80 text-xs hover:text-red-200 hover:border-red-300/50 transition active:scale-95"
+          {sessionEmail ? (
+            <>
+              <div className="mt-4 truncate text-center text-[11px] text-white/50">
+                Signed in as <span className="text-white/80">{sessionEmail}</span>
+              </div>
+              <Link
+                to="/auth"
+                onClick={() => setOpen(false)}
+                className="mt-2 flex items-center justify-center gap-2 py-2.5 border border-gold/40 rounded-full text-white text-xs hover:bg-gold/10 hover:border-gold transition active:scale-95"
+              >
+                <Lock className="h-3.5 w-3.5" /> Open my portal
+              </Link>
+              <button
+                type="button"
+                onClick={signOut}
+                className="mt-2 flex items-center justify-center gap-2 py-2.5 border border-white/15 rounded-full text-white/80 text-xs hover:text-red-200 hover:border-red-300/50 transition active:scale-95"
+              >
+                <LogOut className="h-3.5 w-3.5" /> Sign out
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/auth"
+              onClick={() => setOpen(false)}
+              className="mt-3 flex items-center justify-center gap-2 py-2.5 border border-white/15 rounded-full text-white/80 text-xs hover:text-gold hover:border-gold/60 transition active:scale-95"
             >
-              <LogOut className="h-3.5 w-3.5" /> Sign out
-            </button>
+              <Lock className="h-3.5 w-3.5" /> {t("header_staff_admin_login", "Staff & Admin Login")}
+            </Link>
           )}
 
           <div className="mt-8 pt-6 border-t border-white/10 space-y-3 text-sm text-white/65">
