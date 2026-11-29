@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@/lib/use-server-fn";
 import { useQuery } from "@tanstack/react-query";
-import { getMyStaffProfile, type StaffRole } from "@/lib/staff.functions";
+import { getMyStaffProfile, memberName, type StaffRole } from "@/lib/staff.functions";
 import { STAFF_MODULES, roleLabel } from "@/lib/staff-access";
 import { KeyRound, ShieldCheck, ArrowRight } from "lucide-react";
 
@@ -25,7 +25,12 @@ function StaffIndex() {
     <div className="space-y-8">
       <div>
         <div className="text-[10px] uppercase tracking-[0.28em] text-gold/80 mb-2">Welcome</div>
-        <h1 className="font-display text-3xl mb-2">Your staff dashboard</h1>
+        <h1 className="font-display text-3xl mb-1">
+          {data ? memberName(data) : "Your staff dashboard"}
+        </h1>
+        <div className="text-[11px] uppercase tracking-[0.2em] text-gold-deep mb-2">
+          {roles.map(roleLabel).join(" · ") || "Staff portal"}
+        </div>
         <p className="text-sm text-muted-foreground">
           Modules below are scoped to your assigned role(s).
         </p>

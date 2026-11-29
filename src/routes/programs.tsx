@@ -121,48 +121,14 @@ export const Route = createFileRoute("/programs")({
   component: Programs,
 });
 
-const programs = [
-  {
-    icon: Sparkles,
-    t: "Women Empowerment",
-    img: imgWomen,
-    items: ["Skills development", "Entrepreneurship", "Financial literacy", "Leadership training"],
-  },
-  {
-    icon: Users,
-    t: "Youth Development",
-    img: imgYouth,
-    items: ["Mentorship", "Career guidance", "Leadership development", "Employment readiness"],
-  },
-  {
-    icon: BookOpen,
-    t: "Child Welfare",
-    img: imgChild,
-    items: ["Educational aid", "Child protection", "School support", "Scholarships"],
-  },
-  {
-    icon: Stethoscope,
-    t: "Healthcare Support",
-    img: imgHealth,
-    items: ["Medical outreach", "Health awareness", "Mental health support", "Community wellness"],
-  },
-  {
-    icon: GraduationCap,
-    t: "Educational Support",
-    img: imgEducation,
-    items: ["Tuition assistance", "Learning materials", "Tutoring", "Higher-education access"],
-  },
-  {
-    icon: Home,
-    t: "Community Rehabilitation",
-    img: imgAdvocacy,
-    items: [
-      "Community development",
-      "Livelihood support",
-      "Social protection",
-      "Advocacy initiatives",
-    ],
-  },
+// Visuals stay in code; titles and focus areas come from the content editor.
+const pillarVisuals = [
+  { icon: Sparkles, img: imgWomen, title: "Women Empowerment", items: "Skills development, Entrepreneurship, Financial literacy, Leadership training" },
+  { icon: Users, img: imgYouth, title: "Youth Development", items: "Mentorship, Career guidance, Leadership development, Employment readiness" },
+  { icon: BookOpen, img: imgChild, title: "Child Welfare", items: "Educational aid, Child protection, School support, Scholarships" },
+  { icon: Stethoscope, img: imgHealth, title: "Healthcare Support", items: "Medical outreach, Health awareness, Mental health support, Community wellness" },
+  { icon: GraduationCap, img: imgEducation, title: "Educational Support", items: "Tuition assistance, Learning materials, Tutoring, Higher-education access" },
+  { icon: Home, img: imgAdvocacy, title: "Community Rehabilitation", items: "Community development, Livelihood support, Social protection, Advocacy initiatives" },
 ];
 
 function Programs() {
@@ -170,6 +136,15 @@ function Programs() {
     queryKey: ["pub", "content", "programs"],
     queryFn: () => fetchContentBlocks({ data: { page: "programs" } }),
   });
+  // Program photos are edited once under Home → content blocks and shown on both pages.
+  const { data: homeCb } = useQuery({
+    queryKey: ["pub", "content", "home"],
+    queryFn: () => fetchContentBlocks({ data: { page: "home" } }),
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
+  });
+  const photo = (k: string, fb: string) => (homeCb && homeCb[k]) || fb;
   const { data: dbPrograms } = useQuery({
     queryKey: ["pub", "programs"],
     queryFn: () => fetchPrograms(),
@@ -177,6 +152,14 @@ function Programs() {
     refetchInterval: 15_000,
   });
   const t = (k: string, fb: string) => (cb && cb[k]) || fb;
+  const pillars = pillarVisuals.map((pillar, index) => ({
+    ...pillar,
+    title: t(`pillar_${index + 1}_title`, pillar.title),
+    items: t(`pillar_${index + 1}_items`, pillar.items)
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean),
+  }));
   const campaignList =
     dbPrograms && dbPrograms.length
       ? dbPrograms.map((p) => ({
@@ -207,16 +190,16 @@ function Programs() {
 
       <section className="py-24">
         <div className="mx-auto max-w-7xl px-5 lg:px-10 space-y-24">
-          {programs.map((p, i) => (
+          {pillars.map((p, i) => (
             <div
-              key={p.t}
+              key={p.title}
               className={`grid lg:grid-cols-2 gap-10 lg:gap-16 items-center ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}
             >
               <div className="relative">
                 <div className="aspect-[4/5] rounded-3xl overflow-hidden shadow-elegant">
                   <img
-                    src={p.img}
-                    alt={p.t}
+                    src={photo(`program_${i + 1}_image`, p.img)}
+                    alt={p.title}
                     loading="lazy"
                     className="h-full w-full object-cover"
                   />
@@ -229,7 +212,7 @@ function Programs() {
                 <div className="text-[11px] uppercase tracking-[0.3em] text-gold-deep mb-3">
                   {t("program_label", "Program")} 0{i + 1}
                 </div>
-                <h2 className="font-display text-4xl lg:text-5xl">{p.t}</h2>
+                <h2 className="font-display text-4xl lg:text-5xl">{p.title}</h2>
                 <p className="mt-5 text-muted-foreground leading-relaxed max-w-lg">
                   {t(
                     "program_body",
@@ -252,6 +235,7 @@ function Programs() {
                   </Link>
                   <Link
                     to="/volunteer"
+                    hash="apply"
                     className="btn-fx inline-flex items-center gap-2 border border-input px-6 py-3 rounded-full hover:border-gold hover:text-gold-deep transition"
                   >
                     {t("volunteer_cta", "Volunteer")}

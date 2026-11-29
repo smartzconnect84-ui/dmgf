@@ -30,7 +30,9 @@ import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/
 import { Route as AuthIndexRouteImport } from './routes/auth.index'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAccountRouteImport } from './routes/_authenticated/admin.account'
 import { Route as AuthenticatedAdminBannersRouteImport } from './routes/_authenticated/admin.banners'
+import { Route as AuthenticatedAdminBrandingRouteImport } from './routes/_authenticated/admin.branding'
 import { Route as AuthenticatedAdminContentRouteImport } from './routes/_authenticated/admin.content'
 import { Route as AuthenticatedAdminDonationsRouteImport } from './routes/_authenticated/admin.donations'
 import { Route as AuthenticatedAdminEventsRouteImport } from './routes/_authenticated/admin.events'
@@ -39,6 +41,7 @@ import { Route as AuthenticatedAdminMediaRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminNewsRouteImport } from './routes/_authenticated/admin.news'
 import { Route as AuthenticatedAdminNewsletterRouteImport } from './routes/_authenticated/admin.newsletter'
 import { Route as AuthenticatedAdminProgramsRouteImport } from './routes/_authenticated/admin.programs'
+import { Route as AuthenticatedAdminReportsRouteImport } from './routes/_authenticated/admin.reports'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminStaffRouteImport } from './routes/_authenticated/admin.staff'
 import { Route as AuthenticatedAdminSubmissionsRouteImport } from './routes/_authenticated/admin.submissions'
@@ -46,7 +49,9 @@ import { Route as AuthenticatedAdminTeamRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminVolunteersRouteImport } from './routes/_authenticated/admin.volunteers'
 import { Route as AuthenticatedStaffIndexRouteImport } from './routes/_authenticated/staff.index'
 import { Route as AuthenticatedStaffBannersRouteImport } from './routes/_authenticated/staff.banners'
+import { Route as AuthenticatedStaffBrandingRouteImport } from './routes/_authenticated/staff.branding'
 import { Route as AuthenticatedStaffContentRouteImport } from './routes/_authenticated/staff.content'
+import { Route as AuthenticatedStaffDirectoryRouteImport } from './routes/_authenticated/staff.directory'
 import { Route as AuthenticatedStaffDonationsRouteImport } from './routes/_authenticated/staff.donations'
 import { Route as AuthenticatedStaffEventsRouteImport } from './routes/_authenticated/staff.events'
 import { Route as AuthenticatedStaffGalleryRouteImport } from './routes/_authenticated/staff.gallery'
@@ -55,6 +60,7 @@ import { Route as AuthenticatedStaffMessagesRouteImport } from './routes/_authen
 import { Route as AuthenticatedStaffNewsRouteImport } from './routes/_authenticated/staff.news'
 import { Route as AuthenticatedStaffProfileRouteImport } from './routes/_authenticated/staff.profile'
 import { Route as AuthenticatedStaffProgramsRouteImport } from './routes/_authenticated/staff.programs'
+import { Route as AuthenticatedStaffReportsRouteImport } from './routes/_authenticated/staff.reports'
 import { Route as AuthenticatedStaffSettingsRouteImport } from './routes/_authenticated/staff.settings'
 import { Route as AuthenticatedStaffSubmissionsRouteImport } from './routes/_authenticated/staff.submissions'
 import { Route as AuthenticatedStaffTeamRouteImport } from './routes/_authenticated/staff.team'
@@ -163,10 +169,22 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminAccountRoute =
+  AuthenticatedAdminAccountRouteImport.update({
+    id: '/account',
+    path: '/account',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminBannersRoute =
   AuthenticatedAdminBannersRouteImport.update({
     id: '/banners',
     path: '/banners',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminBrandingRoute =
+  AuthenticatedAdminBrandingRouteImport.update({
+    id: '/branding',
+    path: '/branding',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminContentRoute =
@@ -215,6 +233,12 @@ const AuthenticatedAdminProgramsRoute =
     path: '/programs',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminReportsRoute =
+  AuthenticatedAdminReportsRouteImport.update({
+    id: '/reports',
+    path: '/reports',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminSettingsRoute =
   AuthenticatedAdminSettingsRouteImport.update({
     id: '/settings',
@@ -254,10 +278,22 @@ const AuthenticatedStaffBannersRoute =
     path: '/banners',
     getParentRoute: () => AuthenticatedStaffRoute,
   } as any)
+const AuthenticatedStaffBrandingRoute =
+  AuthenticatedStaffBrandingRouteImport.update({
+    id: '/branding',
+    path: '/branding',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
 const AuthenticatedStaffContentRoute =
   AuthenticatedStaffContentRouteImport.update({
     id: '/content',
     path: '/content',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
+const AuthenticatedStaffDirectoryRoute =
+  AuthenticatedStaffDirectoryRouteImport.update({
+    id: '/directory',
+    path: '/directory',
     getParentRoute: () => AuthenticatedStaffRoute,
   } as any)
 const AuthenticatedStaffDonationsRoute =
@@ -306,6 +342,12 @@ const AuthenticatedStaffProgramsRoute =
     path: '/programs',
     getParentRoute: () => AuthenticatedStaffRoute,
   } as any)
+const AuthenticatedStaffReportsRoute =
+  AuthenticatedStaffReportsRouteImport.update({
+    id: '/reports',
+    path: '/reports',
+    getParentRoute: () => AuthenticatedStaffRoute,
+  } as any)
 const AuthenticatedStaffSettingsRoute =
   AuthenticatedStaffSettingsRouteImport.update({
     id: '/settings',
@@ -344,7 +386,9 @@ export interface FileRoutesByFullPath {
   '/staff': typeof AuthenticatedStaffRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/': typeof AuthIndexRoute
+  '/admin/account': typeof AuthenticatedAdminAccountRoute
   '/admin/banners': typeof AuthenticatedAdminBannersRoute
+  '/admin/branding': typeof AuthenticatedAdminBrandingRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/donations': typeof AuthenticatedAdminDonationsRoute
   '/admin/events': typeof AuthenticatedAdminEventsRoute
@@ -353,13 +397,16 @@ export interface FileRoutesByFullPath {
   '/admin/news': typeof AuthenticatedAdminNewsRoute
   '/admin/newsletter': typeof AuthenticatedAdminNewsletterRoute
   '/admin/programs': typeof AuthenticatedAdminProgramsRoute
+  '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/staff': typeof AuthenticatedAdminStaffRoute
   '/admin/submissions': typeof AuthenticatedAdminSubmissionsRoute
   '/admin/team': typeof AuthenticatedAdminTeamRoute
   '/admin/volunteers': typeof AuthenticatedAdminVolunteersRoute
   '/staff/banners': typeof AuthenticatedStaffBannersRoute
+  '/staff/branding': typeof AuthenticatedStaffBrandingRoute
   '/staff/content': typeof AuthenticatedStaffContentRoute
+  '/staff/directory': typeof AuthenticatedStaffDirectoryRoute
   '/staff/donations': typeof AuthenticatedStaffDonationsRoute
   '/staff/events': typeof AuthenticatedStaffEventsRoute
   '/staff/gallery': typeof AuthenticatedStaffGalleryRoute
@@ -368,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/staff/news': typeof AuthenticatedStaffNewsRoute
   '/staff/profile': typeof AuthenticatedStaffProfileRoute
   '/staff/programs': typeof AuthenticatedStaffProgramsRoute
+  '/staff/reports': typeof AuthenticatedStaffReportsRoute
   '/staff/settings': typeof AuthenticatedStaffSettingsRoute
   '/staff/submissions': typeof AuthenticatedStaffSubmissionsRoute
   '/staff/team': typeof AuthenticatedStaffTeamRoute
@@ -391,7 +439,9 @@ export interface FileRoutesByTo {
   '/volunteer': typeof VolunteerRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth': typeof AuthIndexRoute
+  '/admin/account': typeof AuthenticatedAdminAccountRoute
   '/admin/banners': typeof AuthenticatedAdminBannersRoute
+  '/admin/branding': typeof AuthenticatedAdminBrandingRoute
   '/admin/content': typeof AuthenticatedAdminContentRoute
   '/admin/donations': typeof AuthenticatedAdminDonationsRoute
   '/admin/events': typeof AuthenticatedAdminEventsRoute
@@ -400,13 +450,16 @@ export interface FileRoutesByTo {
   '/admin/news': typeof AuthenticatedAdminNewsRoute
   '/admin/newsletter': typeof AuthenticatedAdminNewsletterRoute
   '/admin/programs': typeof AuthenticatedAdminProgramsRoute
+  '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/staff': typeof AuthenticatedAdminStaffRoute
   '/admin/submissions': typeof AuthenticatedAdminSubmissionsRoute
   '/admin/team': typeof AuthenticatedAdminTeamRoute
   '/admin/volunteers': typeof AuthenticatedAdminVolunteersRoute
   '/staff/banners': typeof AuthenticatedStaffBannersRoute
+  '/staff/branding': typeof AuthenticatedStaffBrandingRoute
   '/staff/content': typeof AuthenticatedStaffContentRoute
+  '/staff/directory': typeof AuthenticatedStaffDirectoryRoute
   '/staff/donations': typeof AuthenticatedStaffDonationsRoute
   '/staff/events': typeof AuthenticatedStaffEventsRoute
   '/staff/gallery': typeof AuthenticatedStaffGalleryRoute
@@ -415,6 +468,7 @@ export interface FileRoutesByTo {
   '/staff/news': typeof AuthenticatedStaffNewsRoute
   '/staff/profile': typeof AuthenticatedStaffProfileRoute
   '/staff/programs': typeof AuthenticatedStaffProgramsRoute
+  '/staff/reports': typeof AuthenticatedStaffReportsRoute
   '/staff/settings': typeof AuthenticatedStaffSettingsRoute
   '/staff/submissions': typeof AuthenticatedStaffSubmissionsRoute
   '/staff/team': typeof AuthenticatedStaffTeamRoute
@@ -443,7 +497,9 @@ export interface FileRoutesById {
   '/_authenticated/staff': typeof AuthenticatedStaffRouteWithChildren
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/': typeof AuthIndexRoute
+  '/_authenticated/admin/account': typeof AuthenticatedAdminAccountRoute
   '/_authenticated/admin/banners': typeof AuthenticatedAdminBannersRoute
+  '/_authenticated/admin/branding': typeof AuthenticatedAdminBrandingRoute
   '/_authenticated/admin/content': typeof AuthenticatedAdminContentRoute
   '/_authenticated/admin/donations': typeof AuthenticatedAdminDonationsRoute
   '/_authenticated/admin/events': typeof AuthenticatedAdminEventsRoute
@@ -452,13 +508,16 @@ export interface FileRoutesById {
   '/_authenticated/admin/news': typeof AuthenticatedAdminNewsRoute
   '/_authenticated/admin/newsletter': typeof AuthenticatedAdminNewsletterRoute
   '/_authenticated/admin/programs': typeof AuthenticatedAdminProgramsRoute
+  '/_authenticated/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/staff': typeof AuthenticatedAdminStaffRoute
   '/_authenticated/admin/submissions': typeof AuthenticatedAdminSubmissionsRoute
   '/_authenticated/admin/team': typeof AuthenticatedAdminTeamRoute
   '/_authenticated/admin/volunteers': typeof AuthenticatedAdminVolunteersRoute
   '/_authenticated/staff/banners': typeof AuthenticatedStaffBannersRoute
+  '/_authenticated/staff/branding': typeof AuthenticatedStaffBrandingRoute
   '/_authenticated/staff/content': typeof AuthenticatedStaffContentRoute
+  '/_authenticated/staff/directory': typeof AuthenticatedStaffDirectoryRoute
   '/_authenticated/staff/donations': typeof AuthenticatedStaffDonationsRoute
   '/_authenticated/staff/events': typeof AuthenticatedStaffEventsRoute
   '/_authenticated/staff/gallery': typeof AuthenticatedStaffGalleryRoute
@@ -467,6 +526,7 @@ export interface FileRoutesById {
   '/_authenticated/staff/news': typeof AuthenticatedStaffNewsRoute
   '/_authenticated/staff/profile': typeof AuthenticatedStaffProfileRoute
   '/_authenticated/staff/programs': typeof AuthenticatedStaffProgramsRoute
+  '/_authenticated/staff/reports': typeof AuthenticatedStaffReportsRoute
   '/_authenticated/staff/settings': typeof AuthenticatedStaffSettingsRoute
   '/_authenticated/staff/submissions': typeof AuthenticatedStaffSubmissionsRoute
   '/_authenticated/staff/team': typeof AuthenticatedStaffTeamRoute
@@ -495,7 +555,9 @@ export interface FileRouteTypes {
     | '/staff'
     | '/auth/callback'
     | '/auth/'
+    | '/admin/account'
     | '/admin/banners'
+    | '/admin/branding'
     | '/admin/content'
     | '/admin/donations'
     | '/admin/events'
@@ -504,13 +566,16 @@ export interface FileRouteTypes {
     | '/admin/news'
     | '/admin/newsletter'
     | '/admin/programs'
+    | '/admin/reports'
     | '/admin/settings'
     | '/admin/staff'
     | '/admin/submissions'
     | '/admin/team'
     | '/admin/volunteers'
     | '/staff/banners'
+    | '/staff/branding'
     | '/staff/content'
+    | '/staff/directory'
     | '/staff/donations'
     | '/staff/events'
     | '/staff/gallery'
@@ -519,6 +584,7 @@ export interface FileRouteTypes {
     | '/staff/news'
     | '/staff/profile'
     | '/staff/programs'
+    | '/staff/reports'
     | '/staff/settings'
     | '/staff/submissions'
     | '/staff/team'
@@ -542,7 +608,9 @@ export interface FileRouteTypes {
     | '/volunteer'
     | '/auth/callback'
     | '/auth'
+    | '/admin/account'
     | '/admin/banners'
+    | '/admin/branding'
     | '/admin/content'
     | '/admin/donations'
     | '/admin/events'
@@ -551,13 +619,16 @@ export interface FileRouteTypes {
     | '/admin/news'
     | '/admin/newsletter'
     | '/admin/programs'
+    | '/admin/reports'
     | '/admin/settings'
     | '/admin/staff'
     | '/admin/submissions'
     | '/admin/team'
     | '/admin/volunteers'
     | '/staff/banners'
+    | '/staff/branding'
     | '/staff/content'
+    | '/staff/directory'
     | '/staff/donations'
     | '/staff/events'
     | '/staff/gallery'
@@ -566,6 +637,7 @@ export interface FileRouteTypes {
     | '/staff/news'
     | '/staff/profile'
     | '/staff/programs'
+    | '/staff/reports'
     | '/staff/settings'
     | '/staff/submissions'
     | '/staff/team'
@@ -593,7 +665,9 @@ export interface FileRouteTypes {
     | '/_authenticated/staff'
     | '/auth/callback'
     | '/auth/'
+    | '/_authenticated/admin/account'
     | '/_authenticated/admin/banners'
+    | '/_authenticated/admin/branding'
     | '/_authenticated/admin/content'
     | '/_authenticated/admin/donations'
     | '/_authenticated/admin/events'
@@ -602,13 +676,16 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/news'
     | '/_authenticated/admin/newsletter'
     | '/_authenticated/admin/programs'
+    | '/_authenticated/admin/reports'
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/staff'
     | '/_authenticated/admin/submissions'
     | '/_authenticated/admin/team'
     | '/_authenticated/admin/volunteers'
     | '/_authenticated/staff/banners'
+    | '/_authenticated/staff/branding'
     | '/_authenticated/staff/content'
+    | '/_authenticated/staff/directory'
     | '/_authenticated/staff/donations'
     | '/_authenticated/staff/events'
     | '/_authenticated/staff/gallery'
@@ -617,6 +694,7 @@ export interface FileRouteTypes {
     | '/_authenticated/staff/news'
     | '/_authenticated/staff/profile'
     | '/_authenticated/staff/programs'
+    | '/_authenticated/staff/reports'
     | '/_authenticated/staff/settings'
     | '/_authenticated/staff/submissions'
     | '/_authenticated/staff/team'
@@ -792,11 +870,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/account': {
+      id: '/_authenticated/admin/account'
+      path: '/account'
+      fullPath: '/admin/account'
+      preLoaderRoute: typeof AuthenticatedAdminAccountRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/banners': {
       id: '/_authenticated/admin/banners'
       path: '/banners'
       fullPath: '/admin/banners'
       preLoaderRoute: typeof AuthenticatedAdminBannersRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/branding': {
+      id: '/_authenticated/admin/branding'
+      path: '/branding'
+      fullPath: '/admin/branding'
+      preLoaderRoute: typeof AuthenticatedAdminBrandingRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/content': {
@@ -855,6 +947,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminProgramsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/reports': {
+      id: '/_authenticated/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AuthenticatedAdminReportsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/settings': {
       id: '/_authenticated/admin/settings'
       path: '/settings'
@@ -904,11 +1003,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffBannersRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
+    '/_authenticated/staff/branding': {
+      id: '/_authenticated/staff/branding'
+      path: '/branding'
+      fullPath: '/staff/branding'
+      preLoaderRoute: typeof AuthenticatedStaffBrandingRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
     '/_authenticated/staff/content': {
       id: '/_authenticated/staff/content'
       path: '/content'
       fullPath: '/staff/content'
       preLoaderRoute: typeof AuthenticatedStaffContentRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
+    '/_authenticated/staff/directory': {
+      id: '/_authenticated/staff/directory'
+      path: '/directory'
+      fullPath: '/staff/directory'
+      preLoaderRoute: typeof AuthenticatedStaffDirectoryRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
     '/_authenticated/staff/donations': {
@@ -967,6 +1080,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffProgramsRouteImport
       parentRoute: typeof AuthenticatedStaffRoute
     }
+    '/_authenticated/staff/reports': {
+      id: '/_authenticated/staff/reports'
+      path: '/reports'
+      fullPath: '/staff/reports'
+      preLoaderRoute: typeof AuthenticatedStaffReportsRouteImport
+      parentRoute: typeof AuthenticatedStaffRoute
+    }
     '/_authenticated/staff/settings': {
       id: '/_authenticated/staff/settings'
       path: '/settings'
@@ -992,7 +1112,9 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAccountRoute: typeof AuthenticatedAdminAccountRoute
   AuthenticatedAdminBannersRoute: typeof AuthenticatedAdminBannersRoute
+  AuthenticatedAdminBrandingRoute: typeof AuthenticatedAdminBrandingRoute
   AuthenticatedAdminContentRoute: typeof AuthenticatedAdminContentRoute
   AuthenticatedAdminDonationsRoute: typeof AuthenticatedAdminDonationsRoute
   AuthenticatedAdminEventsRoute: typeof AuthenticatedAdminEventsRoute
@@ -1001,6 +1123,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminNewsRoute: typeof AuthenticatedAdminNewsRoute
   AuthenticatedAdminNewsletterRoute: typeof AuthenticatedAdminNewsletterRoute
   AuthenticatedAdminProgramsRoute: typeof AuthenticatedAdminProgramsRoute
+  AuthenticatedAdminReportsRoute: typeof AuthenticatedAdminReportsRoute
   AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
   AuthenticatedAdminStaffRoute: typeof AuthenticatedAdminStaffRoute
   AuthenticatedAdminSubmissionsRoute: typeof AuthenticatedAdminSubmissionsRoute
@@ -1010,7 +1133,9 @@ interface AuthenticatedAdminRouteChildren {
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAccountRoute: AuthenticatedAdminAccountRoute,
   AuthenticatedAdminBannersRoute: AuthenticatedAdminBannersRoute,
+  AuthenticatedAdminBrandingRoute: AuthenticatedAdminBrandingRoute,
   AuthenticatedAdminContentRoute: AuthenticatedAdminContentRoute,
   AuthenticatedAdminDonationsRoute: AuthenticatedAdminDonationsRoute,
   AuthenticatedAdminEventsRoute: AuthenticatedAdminEventsRoute,
@@ -1019,6 +1144,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminNewsRoute: AuthenticatedAdminNewsRoute,
   AuthenticatedAdminNewsletterRoute: AuthenticatedAdminNewsletterRoute,
   AuthenticatedAdminProgramsRoute: AuthenticatedAdminProgramsRoute,
+  AuthenticatedAdminReportsRoute: AuthenticatedAdminReportsRoute,
   AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
   AuthenticatedAdminStaffRoute: AuthenticatedAdminStaffRoute,
   AuthenticatedAdminSubmissionsRoute: AuthenticatedAdminSubmissionsRoute,
@@ -1032,7 +1158,9 @@ const AuthenticatedAdminRouteWithChildren =
 
 interface AuthenticatedStaffRouteChildren {
   AuthenticatedStaffBannersRoute: typeof AuthenticatedStaffBannersRoute
+  AuthenticatedStaffBrandingRoute: typeof AuthenticatedStaffBrandingRoute
   AuthenticatedStaffContentRoute: typeof AuthenticatedStaffContentRoute
+  AuthenticatedStaffDirectoryRoute: typeof AuthenticatedStaffDirectoryRoute
   AuthenticatedStaffDonationsRoute: typeof AuthenticatedStaffDonationsRoute
   AuthenticatedStaffEventsRoute: typeof AuthenticatedStaffEventsRoute
   AuthenticatedStaffGalleryRoute: typeof AuthenticatedStaffGalleryRoute
@@ -1041,6 +1169,7 @@ interface AuthenticatedStaffRouteChildren {
   AuthenticatedStaffNewsRoute: typeof AuthenticatedStaffNewsRoute
   AuthenticatedStaffProfileRoute: typeof AuthenticatedStaffProfileRoute
   AuthenticatedStaffProgramsRoute: typeof AuthenticatedStaffProgramsRoute
+  AuthenticatedStaffReportsRoute: typeof AuthenticatedStaffReportsRoute
   AuthenticatedStaffSettingsRoute: typeof AuthenticatedStaffSettingsRoute
   AuthenticatedStaffSubmissionsRoute: typeof AuthenticatedStaffSubmissionsRoute
   AuthenticatedStaffTeamRoute: typeof AuthenticatedStaffTeamRoute
@@ -1049,7 +1178,9 @@ interface AuthenticatedStaffRouteChildren {
 
 const AuthenticatedStaffRouteChildren: AuthenticatedStaffRouteChildren = {
   AuthenticatedStaffBannersRoute: AuthenticatedStaffBannersRoute,
+  AuthenticatedStaffBrandingRoute: AuthenticatedStaffBrandingRoute,
   AuthenticatedStaffContentRoute: AuthenticatedStaffContentRoute,
+  AuthenticatedStaffDirectoryRoute: AuthenticatedStaffDirectoryRoute,
   AuthenticatedStaffDonationsRoute: AuthenticatedStaffDonationsRoute,
   AuthenticatedStaffEventsRoute: AuthenticatedStaffEventsRoute,
   AuthenticatedStaffGalleryRoute: AuthenticatedStaffGalleryRoute,
@@ -1058,6 +1189,7 @@ const AuthenticatedStaffRouteChildren: AuthenticatedStaffRouteChildren = {
   AuthenticatedStaffNewsRoute: AuthenticatedStaffNewsRoute,
   AuthenticatedStaffProfileRoute: AuthenticatedStaffProfileRoute,
   AuthenticatedStaffProgramsRoute: AuthenticatedStaffProgramsRoute,
+  AuthenticatedStaffReportsRoute: AuthenticatedStaffReportsRoute,
   AuthenticatedStaffSettingsRoute: AuthenticatedStaffSettingsRoute,
   AuthenticatedStaffSubmissionsRoute: AuthenticatedStaffSubmissionsRoute,
   AuthenticatedStaffTeamRoute: AuthenticatedStaffTeamRoute,

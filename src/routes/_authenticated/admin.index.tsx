@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@/lib/use-server-fn";
 import { useQuery } from "@tanstack/react-query";
 import { adminListBanners, adminListSubmissions, adminListTeam } from "@/lib/cms.functions";
-import { Images, Mail, Users, ArrowRight } from "lucide-react";
+import { getMyAdminStatus } from "@/lib/admin.functions";
+import { Images, Mail, Users, ArrowRight, ExternalLink } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: AdminDashboard,
@@ -12,6 +13,12 @@ function AdminDashboard() {
   const lb = useServerFn(adminListBanners);
   const ls = useServerFn(adminListSubmissions);
   const lt = useServerFn(adminListTeam);
+  const statusFn = useServerFn(getMyAdminStatus);
+  const status = useQuery({
+    queryKey: ["admin-status"],
+    queryFn: () => statusFn(),
+    staleTime: 60_000,
+  });
   const banners = useQuery({ queryKey: ["adm", "banners"], queryFn: () => lb() });
   const subs = useQuery({ queryKey: ["adm", "subs"], queryFn: () => ls() });
   const team = useQuery({ queryKey: ["adm", "team"], queryFn: () => lt() });
@@ -29,11 +36,23 @@ function AdminDashboard() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-3xl mb-2">Welcome back</h1>
-        <p className="text-sm text-muted-foreground">
-          Manage your site content, banners, and form submissions.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl mb-2">
+            Welcome back, {status.data?.displayName?.trim() || "Administrator"}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Manage your site content, banners, and form submissions.
+          </p>
+        </div>
+        <a
+          href="/?site=1"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 bg-gradient-gold text-ink text-sm font-medium px-4 py-2.5 rounded-lg shadow-gold hover-lift"
+        >
+          <ExternalLink className="h-4 w-4" /> Visit website
+        </a>
       </div>
 
       <div className="grid sm:grid-cols-3 gap-4">

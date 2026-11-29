@@ -3,7 +3,9 @@ import { useServerFn } from "@/lib/use-server-fn";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { adminDeleteMedia, adminListMedia, adminRegisterMedia } from "@/lib/cms.functions";
+import { setPublished } from "@/lib/records";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { PublishToggle } from "@/components/admin/PublishToggle";
 import { Copy, Trash2, Images, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -47,6 +49,17 @@ export function MediaPage() {
       toast.success("Deleted");
       qc.invalidateQueries({ queryKey: ["adm", "media"] });
     },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const publish = useMutation({
+    mutationFn: (v: { id: string; published: boolean }) =>
+      setPublished("media_assets", v.id, v.published),
+    onSuccess: (_d, v) => {
+      toast.success(v.published ? "Published" : "Unpublished — hidden from the public site");
+      qc.invalidateQueries({ queryKey: ["adm", "media"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
   });
 
   return (
@@ -82,7 +95,12 @@ export function MediaPage() {
 
       <div className="grid sm:grid-cols-3 lg:grid-cols-4 gap-4">
         {(data ?? []).map((m) => (
-          <div key={m.id} className="bg-white border border-border rounded-xl overflow-hidden">
+          <div
+            key={m.id}
+            className={`bg-white border rounded-xl overflow-hidden ${
+              m.is_active === false ? "border-dashed opacity-70" : "border-border"
+            }`}
+          >
             <img
               src={m.public_url}
               alt={m.alt_text || m.filename}
@@ -90,6 +108,14 @@ export function MediaPage() {
             />
             <div className="p-3 space-y-2">
               <div className="text-xs font-medium truncate">{m.filename}</div>
+              <PublishToggle
+                compact
+                published={m.is_active !== false}
+                busy={publish.isPending && publish.variables?.id === m.id}
+                onToggle={() =>
+                  publish.mutate({ id: m.id, published: m.is_active === false })
+                }
+              />
               <div className="flex gap-2">
                 <button
                   onClick={() => {

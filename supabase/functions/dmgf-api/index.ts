@@ -95,7 +95,15 @@ const publishRoles: Record<string, readonly string[]> = {
   events: recordRoles.events,
   news_posts: recordRoles.news_posts,
   team_members: ["ceo"],
+  // Every other CMS surface can be published/unpublished too, so the toggle is
+  // available on each module rather than on a subset of them.
+  content_blocks: ["communication_director"],
+  media_assets: ["communication_director"],
+  profiles: ["admin"],
 };
+// Tables whose rows are only reachable by staff, so a publish change has to go
+// through the service-role client (RLS has no admin UPDATE policy on profiles).
+const serviceWriteTables = new Set(["profiles"]);
 function recordTable(value: unknown): RecordTable {
   const name = requireText(value, "table", 50);
   if (!(name in recordSchemas)) throw new ApiError("Unknown record type.");
@@ -148,7 +156,7 @@ Deno.serve(async (request) => {
       case "fetchTeam": result = await publicList(caller, "team_members", "sort_order"); break;
       case "fetchContentBlocks": {
         const page = requireText(data.page, "page", 100);
-        const { data: rows, error } = await caller.from("content_blocks").select("block_key,value,kind").eq("page", page);
+        const { data: rows, error } = await caller.from("content_blocks").select("block_key,value,kind").eq("page", page).eq("is_active", true);
         throwIfError(error);
         result = Object.fromEntries((rows ?? []).map((row) => [row.block_key, row.value ?? ""]));
         break;
@@ -171,17 +179,18 @@ Deno.serve(async (request) => {
       }
       case "getMyAdminStatus": {
         const current = requireUser(); const roles = await rolesFor(current.id);
-        result = { isAdmin: roles.includes("admin"), roles, userId: current.id }; break;
+        const { data: profile } = await caller.from("profiles").select("display_name,avatar_url,job_title").eq("id", current.id).maybeSingle();
+        result = { isAdmin: roles.includes("admin"), roles, userId: current.id, email: current.email ?? null, displayName: profile?.display_name ?? null, avatarUrl: profile?.avatar_url ?? null, jobTitle: profile?.job_title ?? null }; break;
       }
       case "getMyStaffProfile": {
         const current = requireUser(); const roles = await rolesFor(current.id);
-        const { data: profile } = await caller.from("profiles").select("display_name,avatar_url,bio,phone,department,location").eq("id", current.id).maybeSingle();
-        result = { userId: current.id, roles, isStaff: roles.some((role) => STAFF_ROLES.includes(role as typeof STAFF_ROLES[number])), isAdmin: roles.includes("admin"), displayName: profile?.display_name ?? null, avatarUrl: profile?.avatar_url ?? null, bio: profile?.bio ?? null, phone: profile?.phone ?? null, department: profile?.department ?? null, location: profile?.location ?? null };
+        const { data: profile } = await caller.from("profiles").select("display_name,avatar_url,bio,phone,department,location,job_title,is_active").eq("id", current.id).maybeSingle();
+        result = { userId: current.id, email: current.email ?? null, roles, isStaff: roles.some((role) => STAFF_ROLES.includes(role as typeof STAFF_ROLES[number])), isAdmin: roles.includes("admin"), displayName: profile?.display_name ?? null, avatarUrl: profile?.avatar_url ?? null, bio: profile?.bio ?? null, phone: profile?.phone ?? null, department: profile?.department ?? null, location: profile?.location ?? null, jobTitle: profile?.job_title ?? null, isActive: profile?.is_active ?? true };
         break;
       }
       case "updateMyStaffProfile": {
         const current = requireUser(); await requireAny(STAFF_ROLES);
-        const payload = z.object({ display_name: z.string().trim().min(1).max(200), avatar_url: z.string().max(2000).nullable().optional(), bio: z.string().max(5000).nullable().optional(), phone: z.string().max(50).nullable().optional(), department: z.string().max(200).nullable().optional(), location: z.string().max(200).nullable().optional() }).parse(data);
+        const payload = z.object({ display_name: z.string().trim().min(1).max(200), avatar_url: z.string().max(2000).nullable().optional(), bio: z.string().max(5000).nullable().optional(), phone: z.string().max(50).nullable().optional(), department: z.string().max(200).nullable().optional(), location: z.string().max(200).nullable().optional(), job_title: z.string().max(200).nullable().optional() }).parse(data);
         const { error } = await caller.from("profiles").upsert({ id: current.id, ...payload }, { onConflict: "id" });
         throwIfError(error); result = { ok: true }; break;
       }
@@ -261,11 +270,37 @@ Deno.serve(async (request) => {
         const ids = list.users.map((item) => item.id);
         const [{ data: roles }, { data: profiles }] = await Promise.all([
           admin.from("user_roles").select("user_id,role").in("user_id", ids),
-          admin.from("profiles").select("id,display_name,avatar_url").in("id", ids),
+          admin.from("profiles").select("id,display_name,avatar_url,bio,phone,department,location,job_title,is_active").in("id", ids),
         ]);
         const roleMap: Record<string, string[]> = {}; for (const row of roles ?? []) (roleMap[row.user_id] ||= []).push(row.role);
         const profileMap = Object.fromEntries((profiles ?? []).map((item) => [item.id, item]));
-        result = list.users.map((item) => ({ id: item.id, email: item.email ?? "", created_at: item.created_at, email_confirmed_at: item.email_confirmed_at, roles: roleMap[item.id] ?? [], display_name: profileMap[item.id]?.display_name ?? null, avatar_url: profileMap[item.id]?.avatar_url ?? null })); break;
+        result = list.users.map((item) => ({ id: item.id, email: item.email ?? "", created_at: item.created_at, last_sign_in_at: item.last_sign_in_at ?? null, email_confirmed_at: item.email_confirmed_at, roles: roleMap[item.id] ?? [], display_name: profileMap[item.id]?.display_name ?? null, avatar_url: profileMap[item.id]?.avatar_url ?? null, bio: profileMap[item.id]?.bio ?? null, phone: profileMap[item.id]?.phone ?? null, department: profileMap[item.id]?.department ?? null, location: profileMap[item.id]?.location ?? null, job_title: profileMap[item.id]?.job_title ?? null, is_active: profileMap[item.id]?.is_active ?? true })); break;
+      }
+      case "adminUpdateMember": {
+        // Administrators edit any member's directory profile; the write uses the
+        // service client because profiles has no admin UPDATE policy.
+        await requireAdmin();
+        const payload = z.object({ userId: idSchema, display_name: z.string().trim().min(1).max(200), avatar_url: z.string().max(2000).nullable().optional(), bio: z.string().max(5000).nullable().optional(), phone: z.string().max(50).nullable().optional(), department: z.string().max(200).nullable().optional(), location: z.string().max(200).nullable().optional(), job_title: z.string().max(200).nullable().optional(), is_active: z.boolean().optional() }).parse(data);
+        const { userId, ...fields } = payload;
+        const { error } = await admin.from("profiles").upsert({ id: userId, ...fields, updated_at: new Date().toISOString() }, { onConflict: "id" });
+        throwIfError(error); result = { ok: true }; break;
+      }
+      case "listStaffDirectory": {
+        // Internal staff directory: names, roles and contact details so people
+        // can find the right colleague from any staff module.
+        await requireAny(STAFF_ROLES);
+        const { data: list, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 500 }); throwIfError(error);
+        const [{ data: roleRows }, { data: profileRows }] = await Promise.all([
+          admin.from("user_roles").select("user_id,role"),
+          admin.from("profiles").select("id,display_name,avatar_url,job_title,department,location,phone,is_active"),
+        ]);
+        const roleMap: Record<string, string[]> = {}; for (const row of roleRows ?? []) (roleMap[row.user_id] ||= []).push(row.role);
+        const profileMap: Record<string, any> = {}; for (const row of profileRows ?? []) profileMap[row.id] = row;
+        result = list.users
+          .filter((item) => (roleMap[item.id] ?? []).length > 0)
+          .map((item) => ({ id: item.id, email: item.email ?? "", roles: roleMap[item.id] ?? [], name: profileMap[item.id]?.display_name ?? (item.email ?? "Staff member"), avatarUrl: profileMap[item.id]?.avatar_url ?? null, jobTitle: profileMap[item.id]?.job_title ?? null, department: profileMap[item.id]?.department ?? null, location: profileMap[item.id]?.location ?? null, phone: profileMap[item.id]?.phone ?? null, isActive: profileMap[item.id]?.is_active ?? true, lastSignInAt: item.last_sign_in_at ?? null }))
+          .sort((a, b) => a.name.localeCompare(b.name));
+        break;
       }
       case "adminAssignRole": case "adminRemoveRole": {
         await requireAdmin(); const payload = z.object({ userId: idSchema, role: z.enum(STAFF_ROLES) }).parse(data);
@@ -293,7 +328,7 @@ Deno.serve(async (request) => {
         throwIfError((await caller.from("content_blocks").update({ value: payload.value }).eq("id", payload.id)).error); result = { ok: true }; break;
       }
       case "adminUpsertContentBlock": {
-        await requireAny(["communication_director"]); const payload = z.object({ id: idSchema.optional(), page: z.string().min(1).max(100), block_key: z.string().min(1).max(100), label: z.string().min(1).max(200), kind: z.enum(["text", "richtext", "heading", "cta", "image_url"]).default("text"), value: z.string().max(10000).nullable().optional(), sort_order: z.number().int().default(0) }).parse(data);
+        await requireAny(["communication_director"]);         const payload = z.object({ id: idSchema.optional(), page: z.string().min(1).max(100), block_key: z.string().min(1).max(100), label: z.string().min(1).max(200), kind: z.enum(["text", "richtext", "heading", "cta", "image_url"]).default("text"), value: z.string().max(10000).nullable().optional(), sort_order: z.number().int().default(0), is_active: z.boolean().optional() }).parse(data);
         throwIfError((await caller.from("content_blocks").upsert(payload)).error); result = { ok: true }; break;
       }
       case "adminDeleteContentBlock": await requireAny(["communication_director"]); result = await deleteRow(caller, "content_blocks", data); break;
@@ -322,7 +357,8 @@ Deno.serve(async (request) => {
         if (!roles) throw new ApiError("Unknown record type.");
         await requireAny(roles);
         const payload = z.object({ id: idSchema, published: z.boolean() }).parse(data);
-        throwIfError((await caller.from(table).update({ is_active: payload.published }).eq("id", payload.id)).error);
+        const client = serviceWriteTables.has(table) ? admin : caller;
+        throwIfError((await client.from(table).update({ is_active: payload.published }).eq("id", payload.id)).error);
         result = { ok: true }; break;
       }
       case "adminListSubmissions": await requireAdmin(); result = await adminList(caller, "form_submissions", "created_at", undefined, false); break;

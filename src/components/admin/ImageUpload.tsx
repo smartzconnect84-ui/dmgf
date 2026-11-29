@@ -12,6 +12,30 @@ type Props = {
 };
 
 /**
+ * Uploads an image to the public `site-media` bucket and returns its public URL.
+ * Shared by the uploader component and the inline content-block upload buttons.
+ */
+export async function uploadSiteImage(file: File, folder = "uploads"): Promise<string> {
+  if (!file.type.startsWith("image/")) throw new Error("Please choose an image file");
+  if (file.size > 8 * 1024 * 1024) throw new Error("Image must be under 8 MB");
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
+  const safe = file.name
+    .replace(/\.[^.]+$/, "")
+    .replace(/[^a-z0-9-_]+/gi, "-")
+    .toLowerCase()
+    .slice(0, 40);
+  const path = `${folder}/${Date.now()}-${safe || "img"}.${ext}`;
+  const { error } = await supabase.storage.from("site-media").upload(path, file, {
+    cacheControl: "31536000",
+    upsert: false,
+    contentType: file.type,
+  });
+  if (error) throw error;
+  const { data } = supabase.storage.from("site-media").getPublicUrl(path);
+  return data.publicUrl;
+}
+
+/**
  * Reusable image uploader for admin forms.
  * Uploads to the public `site-media` Supabase bucket and returns the public URL.
  * Also allows pasting an external URL directly.
@@ -21,31 +45,9 @@ export function ImageUpload({ label = "Image", value, onChange, folder = "upload
   const [busy, setBusy] = useState(false);
 
   async function handleFile(file: File) {
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please choose an image file");
-      return;
-    }
-    if (file.size > 8 * 1024 * 1024) {
-      toast.error("Image must be under 8 MB");
-      return;
-    }
     setBusy(true);
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-      const safe = file.name
-        .replace(/\.[^.]+$/, "")
-        .replace(/[^a-z0-9-_]+/gi, "-")
-        .toLowerCase()
-        .slice(0, 40);
-      const path = `${folder}/${Date.now()}-${safe || "img"}.${ext}`;
-      const { error } = await supabase.storage.from("site-media").upload(path, file, {
-        cacheControl: "31536000",
-        upsert: false,
-        contentType: file.type,
-      });
-      if (error) throw error;
-      const { data } = supabase.storage.from("site-media").getPublicUrl(path);
-      onChange(data.publicUrl);
+      onChange(await uploadSiteImage(file, folder));
       toast.success("Image uploaded");
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Upload failed";

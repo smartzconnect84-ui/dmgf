@@ -32,31 +32,33 @@ export const Route = createFileRoute("/about")({
   component: About,
 });
 
-const values = [
-  {
-    icon: ShieldCheck,
-    t: "Integrity",
-    d: "We act with honesty in every interaction and every decision.",
-  },
-  {
-    icon: Scale,
-    t: "Accountability",
-    d: "We are responsible for our promises, our funds and our impact.",
-  },
-  { icon: Eye, t: "Transparency", d: "Our work, our finances and our outcomes are open to all." },
-  {
-    icon: HeartHandshake,
-    t: "Respect",
-    d: "We honor the dignity of every person we serve and walk beside.",
-  },
-];
-
 function About() {
   const { data: cb } = useQuery({
     queryKey: ["pub", "content", "about"],
     queryFn: () => fetchContentBlocks({ data: { page: "about" } }),
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
   const t = (k: string, fb: string) => (cb && cb[k]) || fb;
+  const valueIcons = [ShieldCheck, Scale, Eye, HeartHandshake];
+  const valueDefaults = [
+    ["Integrity", "We act with honesty in every interaction and every decision."],
+    ["Accountability", "We are responsible for our promises, our funds and our impact."],
+    ["Transparency", "Our work, our finances and our outcomes are open to all."],
+    ["Respect", "We honor the dignity of every person we serve and walk beside."],
+  ];
+  const values = valueDefaults.map(([title, desc], index) => ({
+    icon: valueIcons[index],
+    t: t(`value_${index + 1}_title`, title),
+    d: t(`value_${index + 1}_desc`, desc),
+  }));
+  const leadershipRoles = [
+    t("lead_1_role", "Founder & Executive Director"),
+    t("lead_2_role", "Programs Director"),
+    t("lead_3_role", "Finance & Operations"),
+    t("lead_4_role", "Community Partnerships"),
+  ];
   return (
     <>
       <PageHero
@@ -166,12 +168,7 @@ function About() {
             </h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              "Founder & Executive Director",
-              "Programs Director",
-              "Finance & Operations",
-              "Community Partnerships",
-            ].map((role) => (
+            {leadershipRoles.map((role) => (
               <div key={role} className="rounded-2xl border bg-card hover-lift overflow-hidden">
                 <div className="aspect-[4/5] bg-gradient-to-br from-gold-soft/60 to-ink/80 relative">
                   <div className="absolute inset-0 grid place-items-center text-white/40 font-display text-6xl">

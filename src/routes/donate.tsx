@@ -34,22 +34,33 @@ export const Route = createFileRoute("/donate")({
   component: Donate,
 });
 
-const tiers = [25, 50, 100, 250, 500, 1000];
-const impactCopy: Record<number, string> = {
-  25: "Supports school supplies for a child for one term.",
-  50: "Provides healthcare and medication for a family.",
-  100: "Sponsors a youth in vocational training.",
-  250: "Funds a community development project.",
-  500: "Sponsors an educational initiative for a class.",
-  1000: "Transforms an entire community with sustained support.",
-};
-
 function Donate() {
   const { data: cb } = useQuery({
     queryKey: ["pub", "content", "donate"],
     queryFn: () => fetchContentBlocks({ data: { page: "donate" } }),
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
   const t = (k: string, fb: string) => (cb && cb[k]) || fb;
+  const tiers = t("tier_amounts", "25,50,100,250,500,1000")
+    .split(",")
+    .map((value) => Number(value.trim()))
+    .filter((value) => Number.isFinite(value) && value > 0);
+  const amounts = tiers.length ? tiers : [25, 50, 100, 250, 500, 1000];
+  const impactFor = (value: number) =>
+    t(`impact_${value}`, t("impact_fallback", "Funds critical work across our programs."));
+  const sponsorships = [
+    ["Project Sponsorship", "Underwrite a specific initiative end-to-end."],
+    ["Community Sponsorship", "Lift an entire community with integrated support."],
+    ["Education Sponsorship", "Fund tuition, books and mentorship for learners."],
+    ["Healthcare Sponsorship", "Support medical outreach and wellness programs."],
+    ["Women Sponsorship", "Sponsor an entrepreneur or training cohort."],
+    ["Youth Sponsorship", "Sponsor career and leadership development."],
+  ].map(([title, desc], index) => ({
+    t: t(`sponsor_${index + 1}_title`, title),
+    d: t(`sponsor_${index + 1}_desc`, desc),
+  }));
   const [amount, setAmount] = useState(100);
   const [freq, setFreq] = useState<"one" | "monthly">("one");
   const [custom, setCustom] = useState("");
@@ -69,7 +80,7 @@ function Donate() {
 
       <section className="py-20">
         <div className="mx-auto max-w-6xl px-5 lg:px-10 grid lg:grid-cols-5 gap-10">
-          <div className="lg:col-span-3 rounded-3xl border bg-card p-8 lg:p-10 shadow-elegant">
+          <div className="lg:col-span-3 rounded-3xl border bg-card p-5 sm:p-8 lg:p-10 shadow-elegant min-w-0">
             <div className="flex gap-2 p-1 bg-secondary rounded-full w-fit mb-8">
               {[
                 { k: "one", label: t("freq_one", "One-Time"), icon: Heart },
@@ -90,15 +101,15 @@ function Donate() {
             <div className="text-sm text-muted-foreground mb-3">
               {t("choose_amount", "Choose an amount (USD)")}
             </div>
-            <div className="grid grid-cols-3 gap-3">
-              {tiers.map((t) => (
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              {amounts.map((t) => (
                 <button
                   key={t}
                   onClick={() => {
                     setAmount(t);
                     setCustom("");
                   }}
-                  className={`rounded-2xl py-5 font-display text-2xl border transition ${
+                  className={`rounded-2xl py-5 font-display text-xl sm:text-2xl tabular-nums border transition ${
                     amount === t && !custom
                       ? "bg-gradient-gold text-ink border-transparent shadow-gold"
                       : "bg-white border-input hover:border-gold"
@@ -131,7 +142,7 @@ function Donate() {
               </span>{" "}
               —{" "}
               <span className="text-muted-foreground">
-                {impactCopy[amount] || "Funds critical work across our programs."}
+                {impactFor(amount)}
               </span>
             </div>
 
@@ -139,8 +150,9 @@ function Donate() {
               href={`mailto:${site.email}?subject=${encodeURIComponent("Donation inquiry")}&body=${encodeURIComponent(`I would like to discuss a ${freq === "monthly" ? "monthly" : "one-time"} donation of $${custom || amount} USD.`)}`}
               className="btn-fx mt-7 w-full inline-flex items-center justify-center gap-2 bg-ink text-white font-medium py-4 rounded-full hover:bg-gold hover:text-ink transition"
             >
-              <Heart className="h-5 w-5" /> Discuss a ${custom || amount} donation
-              {freq === "monthly" && " monthly"}
+              <Heart className="h-5 w-5" /> {t("donate_button", "Discuss a donation")} · $
+              {custom || amount}
+              {freq === "monthly" && " /month"}
             </a>
             <p className="text-xs text-muted-foreground text-center mt-4">
               {t(
@@ -150,7 +162,7 @@ function Donate() {
             </p>
           </div>
 
-          <aside className="lg:col-span-2 space-y-5">
+          <aside className="lg:col-span-2 space-y-5 min-w-0">
             <div className="text-[11px] uppercase tracking-[0.3em] text-gold-deep">
               {t("payment_methods_eyebrow", "Payment methods")}
             </div>
@@ -199,17 +211,7 @@ function Donate() {
             {t("sponsorship_heading", "Sponsor what matters most to you.")}
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-10 text-left">
-            {[
-              { t: "Project Sponsorship", d: "Underwrite a specific initiative end-to-end." },
-              {
-                t: "Community Sponsorship",
-                d: "Lift an entire community with integrated support.",
-              },
-              { t: "Education Sponsorship", d: "Fund tuition, books and mentorship for learners." },
-              { t: "Healthcare Sponsorship", d: "Support medical outreach and wellness programs." },
-              { t: "Women Sponsorship", d: "Sponsor an entrepreneur or training cohort." },
-              { t: "Youth Sponsorship", d: "Sponsor career and leadership development." },
-            ].map((s) => (
+            {sponsorships.map((s) => (
               <div key={s.t} className="glass rounded-2xl p-6 hover-lift">
                 <div className="font-display text-xl">{s.t}</div>
                 <p className="text-sm text-white/65 mt-2">{s.d}</p>

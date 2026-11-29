@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Menu, X, LogOut, ExternalLink, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@/lib/use-server-fn";
-import { getMyStaffProfile, type StaffRole } from "@/lib/staff.functions";
+import { getMyStaffProfile, initialsOf, memberName, type StaffRole } from "@/lib/staff.functions";
 import { STAFF_MODULES, roleLabel } from "@/lib/staff-access";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import logoAssetSrc from "@/assets/dmgf-logo.png";
@@ -24,9 +24,21 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    if (data && !data.isStaff && !data.isAdmin) navigate({ to: "/" });
+    // A signed-in member without staff access goes back to the sign-in page
+    // (where they can sign out), never to the public homepage.
+    if (data && !data.isStaff && !data.isAdmin) navigate({ to: "/auth" });
   }, [data, navigate]);
   useEffect(() => setDrawerOpen(false), [pathname]);
+
+  // Lock the page behind the drawer so scrolling stays inside the sidebar.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [drawerOpen]);
 
   async function signOut() {
     await qc.cancelQueries();
@@ -56,7 +68,7 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-cream flex">
       <aside
-        className={`fixed lg:sticky inset-y-0 left-0 z-40 w-64 bg-ink text-white flex flex-col transition-transform lg:translate-x-0 ${drawerOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed lg:sticky inset-y-0 left-0 z-40 h-[100dvh] overflow-hidden w-64 bg-ink text-white flex flex-col transition-transform lg:translate-x-0 ${drawerOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="p-5 border-b border-white/10 flex items-center gap-3">
           <img src={logoAsset.url} alt="DMGF" className="h-10 w-10 object-contain bg-transparent shadow-none drop-shadow-none" />
@@ -67,7 +79,21 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
         </div>
         <div className="px-5 py-4 border-b border-white/10">
           <div className="text-[10px] uppercase tracking-[0.2em] text-white/40 mb-2">
-            Your roles
+            Signed in as
+          </div>
+          <div className="text-sm text-white mb-3 flex items-center gap-2">
+            {data.avatarUrl ? (
+              <img
+                src={data.avatarUrl}
+                alt=""
+                className="h-7 w-7 rounded-full object-cover border border-gold/40"
+              />
+            ) : (
+              <span className="h-7 w-7 rounded-full grid place-items-center bg-gold/15 text-gold text-[10px] border border-gold/30">
+                {initialsOf(memberName(data))}
+              </span>
+            )}
+            <span className="truncate">{memberName(data)}</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {roles.length === 0 && <span className="text-xs text-white/40">No roles assigned</span>}
@@ -82,7 +108,7 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
             ))}
           </div>
         </div>
-        <nav className="flex-1 p-3 space-y-1">
+        <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-1">
           {visible.map((s) => {
             const active = s.to === "/staff" ? pathname === s.to : pathname.startsWith(s.to);
             return (
@@ -107,13 +133,16 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
           )}
         </nav>
         <div className="p-3 border-t border-white/10 space-y-1">
-          <Link
-            to="/"
+          <a
+            href="/?site=1"
+            target="_blank"
+            rel="noreferrer"
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/60 hover:text-gold hover:bg-white/5"
+            title="Open the public website in a new tab"
           >
             <ExternalLink className="h-4 w-4" />
-            View site
-          </Link>
+            Visit website
+          </a>
           <button
             onClick={signOut}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-white/60 hover:text-red-300 hover:bg-white/5"
@@ -141,8 +170,24 @@ export function StaffLayout({ children }: { children: React.ReactNode }) {
             {drawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
           <div className="text-sm text-muted-foreground">Staff Portal</div>
-          <div className="ml-auto text-xs text-muted-foreground hidden sm:block">
-            {data.userId.slice(0, 8)}…
+          <div className="ml-auto flex items-center gap-3">
+            <div className="hidden sm:flex flex-col items-end leading-tight">
+              <span className="text-sm text-ink font-medium">{memberName(data)}</span>
+              <span className="text-[10px] uppercase tracking-[0.18em] text-gold-deep">
+                {data.jobTitle || roles.map(roleLabel).join(" · ") || "Staff"}
+              </span>
+            </div>
+            {data.avatarUrl ? (
+              <img
+                src={data.avatarUrl}
+                alt=""
+                className="h-9 w-9 rounded-full object-cover border border-gold/40"
+              />
+            ) : (
+              <div className="h-9 w-9 rounded-full grid place-items-center bg-ink text-gold text-xs font-medium border border-gold/30">
+                {initialsOf(memberName(data))}
+              </div>
+            )}
           </div>
         </header>
         <main className="flex-1 p-4 lg:p-8 max-w-6xl mx-auto w-full">{children}</main>

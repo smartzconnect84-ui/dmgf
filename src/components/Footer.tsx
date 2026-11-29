@@ -14,12 +14,17 @@ export function Footer() {
   const { data: settings } = useQuery({
     queryKey: ["pub", "settings"],
     queryFn: () => getSettings(),
-    staleTime: 60_000,
+
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
   const { data: cb } = useQuery({
     queryKey: ["pub", "content", "footer"],
     queryFn: () => getContent({ data: { page: "footer" } }),
-    staleTime: 60_000,
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
   const t = (k: string, fb: string) => (cb && cb[k]) || fb;
   const s: Partial<NonNullable<typeof settings>> = settings ?? {};
@@ -29,6 +34,18 @@ export function Footer() {
   const phones = [s.phone_primary, s.phone_secondary, s.phone_whatsapp].filter(Boolean) as string[];
   const phoneStr = phones.length ? phones.join(" · ") : site.phones.join(" · ");
   const logoUrl = s.logo_url || logoAsset.url;
+  // Footer link labels are editable per page in the content editor.
+  const navLabels: Record<string, string> = {
+    "/": t("footer_nav_home", "Home"),
+    "/about": t("footer_nav_about", "About"),
+    "/team": t("footer_nav_team", "Team"),
+    "/ceo-message": t("footer_nav_ceo", "CEO Message"),
+    "/programs": t("footer_nav_programs", "Programs"),
+    "/events": t("footer_nav_events", "Events"),
+    "/gallery": t("footer_nav_gallery", "Gallery"),
+    "/news": t("footer_nav_news", "News"),
+    "/contact": t("footer_nav_contact", "Contact"),
+  };
   const socials = [
     { Icon: Facebook, url: s.social_facebook },
     { Icon: Instagram, url: s.social_instagram },
@@ -82,7 +99,7 @@ export function Footer() {
             {nav.map((n) => (
               <li key={n.to}>
                 <Link to={n.to} className="hover:text-gold transition">
-                  {n.label}
+                  {navLabels[n.to] ?? n.label}
                 </Link>
               </li>
             ))}

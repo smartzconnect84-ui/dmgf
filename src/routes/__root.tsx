@@ -58,10 +58,69 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// Hash navigation must survive late layout changes: sections such as the
+// volunteer member wall render skeletons first, so the browser's scroll target
+// can move by hundreds of pixels while the smooth scroll is still running.
+// Re-align the target for a few seconds after arrival, and stop immediately if
+// the visitor scrolls themselves.
+function useHashScroll() {
+  const href = useRouterState({ select: (state) => state.location.href });
+
+  useEffect(() => {
+    const raw = href.includes("#") ? href.slice(href.indexOf("#") + 1) : "";
+    if (!raw) return;
+    let id = raw;
+    try {
+      id = decodeURIComponent(raw);
+    } catch {
+      id = raw;
+    }
+    if (!id) return;
+
+    let cancelled = false;
+    let userMoved = false;
+    const stop = () => {
+      userMoved = true;
+    };
+    const events: (keyof WindowEventMap)[] = ["wheel", "touchstart", "keydown"];
+    for (const event of events) window.addEventListener(event, stop, { passive: true });
+
+    const align = () => {
+      if (cancelled || userMoved) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      const header = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+      const offset = Math.max(96, Math.round(header) + 8);
+      const top = target.getBoundingClientRect().top + window.scrollY - offset;
+      if (Math.abs(window.scrollY - top) < 12) return;
+      const previous = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, top);
+      document.documentElement.style.scrollBehavior = previous;
+    };
+
+    const timers = [0, 120, 350, 700, 1200, 1800, 2600, 3600].map((ms) =>
+      window.setTimeout(align, ms),
+    );
+    const observer = new ResizeObserver(align);
+    observer.observe(document.body);
+    const stopObserving = window.setTimeout(() => observer.disconnect(), 4000);
+
+    return () => {
+      cancelled = true;
+      timers.forEach((timer) => window.clearTimeout(timer));
+      window.clearTimeout(stopObserving);
+      observer.disconnect();
+      for (const event of events) window.removeEventListener(event, stop);
+    };
+  }, [href]);
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useHashScroll();
   const isChromeless = pathname.startsWith("/admin") || pathname.startsWith("/auth") || pathname === "/reset-password";
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@/lib/use-server-fn";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -91,23 +91,19 @@ export function SettingsPage() {
         </button>
       </div>
 
+      <div className="rounded-2xl border border-gold/40 bg-gold/5 px-4 py-3 text-sm flex flex-wrap items-center gap-2">
+        <span className="text-ink">The logo has its own upload flow.</span>
+        <Link to="/admin/branding" className="text-gold-deep underline hover:text-gold">
+          Open Logo &amp; Branding
+        </Link>
+      </div>
+
       <Section title="Identity">
         {f("site_name", "Site name")}
         {f("short_name", "Short name")}
         {f("tagline", "Tagline")}
       </Section>
 
-      <Section title="Logo">
-        <div className="sm:col-span-2">
-          <ImageUpload
-            label="Logo"
-            value={form.logo_url ?? ""}
-            onChange={(v) => setForm({ ...form, logo_url: v })}
-            folder="branding"
-            hint="Transparent PNG recommended. Leave blank to use the bundled DMGF seal."
-          />
-        </div>
-      </Section>
       <Section title="Auth Pages">
         <div className="sm:col-span-2">
           <ImageUpload

@@ -9,10 +9,12 @@ import {
   Mail,
   MessageSquare,
   Newspaper,
+  Palette,
   Settings,
   ShieldCheck,
   Users,
   Layers,
+  ClipboardCheck,
 } from "lucide-react";
 import { STAFF_ROLES, STAFF_MESSAGING_ROLES, type StaffRole } from "@/lib/staff.functions";
 
@@ -36,6 +38,17 @@ export const STAFF_MODULES: StaffModule[] = [
     description: "Assigned module shortcuts",
     roles: allStaffRoles,
     responsibility: Object.fromEntries(allStaffRoles.map((role) => [role, "View assigned modules"])) as Record<StaffRole, string>,
+  },
+  {
+    to: "/staff/directory",
+    label: "Directory",
+    icon: Users,
+    description: "Staff roles and contact details",
+    roles: allStaffRoles,
+    responsibility: Object.fromEntries(
+      allStaffRoles.map((role) => [role, "Browse the staff directory"]),
+    ) as Record<StaffRole, string>,
+    dashboard: true,
   },
   {
     to: "/staff/donations",
@@ -78,6 +91,15 @@ export const STAFF_MODULES: StaffModule[] = [
     description: "Page text and content blocks",
     roles: ["communication_director"],
     responsibility: { communication_director: "Create, edit, save, import, and export content" },
+    dashboard: true,
+  },
+  {
+    to: "/staff/branding",
+    label: "Logo & Branding",
+    icon: Palette,
+    description: "Site logo and sign-in branding",
+    roles: ["communication_director"],
+    responsibility: { communication_director: "Upload, replace, and reset the site logo" },
     dashboard: true,
   },
   {
@@ -159,6 +181,25 @@ export const STAFF_MODULES: StaffModule[] = [
     description: "Profile and sign-in security",
     roles: allStaffRoles,
     responsibility: Object.fromEntries(allStaffRoles.map((role) => [role, "Manage own profile and password"])) as Record<StaffRole, string>,
+  },
+  {
+    to: "/staff/reports",
+    label: "Reports & Approvals",
+    icon: ClipboardCheck,
+    description: "Write, upload or tabulate reports; review and approve by rank",
+    roles: allStaffRoles,
+    responsibility: {
+      admin: "Final approval on every report; full oversight",
+      ceo: "Final approval on reports below the executive rank",
+      global_director: "Review programme, activity and periodic reports",
+      financial_director: "Review financial and activity reports",
+      communication_director: "Review communication and activity reports",
+      program_director: "Review programme and activity reports",
+      brand_ambassador: "Submit field and activity reports",
+      editor: "Submit draft reports for review",
+      volunteer: "Submit activity reports about your work",
+    },
+    dashboard: true,
   },
   {
     to: "/staff/messages",

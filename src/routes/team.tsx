@@ -346,6 +346,7 @@ function Team() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               to="/volunteer"
+              hash="apply"
               className="btn-fx inline-flex items-center gap-2 bg-ink text-white px-6 py-3 rounded-full hover:bg-gold hover:text-ink transition"
             >
               {t("volunteer_cta", "Become a Volunteer")} <ArrowRight className="h-4 w-4" />

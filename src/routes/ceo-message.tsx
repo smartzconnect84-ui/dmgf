@@ -38,8 +38,13 @@ function CeoMessage() {
   const { data: cb } = useQuery({
     queryKey: ["pub", "content", "ceo_message"],
     queryFn: () => fetchContentBlocks({ data: { page: "ceo_message" } }),
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
   const t = (k: string, fb: string) => (cb && cb[k]) || fb;
+  const ceoPhoto = t("ceo_photo", imgCeo);
+  const ceoName = t("name", "Ms. Deesire Moore");
   return (
     <>
       <PageHero
@@ -63,8 +68,8 @@ function CeoMessage() {
           <div className="lg:sticky lg:top-28">
             <div className="rounded-3xl overflow-hidden shadow-elegant bg-ink">
               <img
-                src={imgCeo}
-                alt="Ms. Deesire Moore"
+                src={ceoPhoto}
+                alt={ceoName}
                 className="w-full aspect-[4/5] object-cover"
               />
             </div>
@@ -139,6 +144,7 @@ function CeoMessage() {
               </Link>
               <Link
                 to="/volunteer"
+                hash="apply"
                 className="btn-fx inline-flex items-center gap-2 bg-ink text-white px-6 py-3 rounded-full hover:bg-gold hover:text-ink transition"
               >
                 {t("cta_volunteer", "Become a Volunteer")} <ArrowRight className="h-4 w-4" />

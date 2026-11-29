@@ -10,7 +10,7 @@ import {
 } from "@/lib/admin.functions";
 import { getMyStaffProfile } from "@/lib/staff.functions";
 import { fetchSiteSettings } from "@/lib/site-data.functions";
-import { Loader2, Lock, ShieldCheck, Mail, Eye, EyeOff, AlertTriangle } from "lucide-react";
+import { Loader2, Lock, ShieldCheck, Mail, Eye, EyeOff, AlertTriangle, LogOut } from "lucide-react";
 import logoAssetSrc from "@/assets/dmgf-logo.png";
 const logoAsset = { url: logoAssetSrc };
 declare const __DMGF_DEV_SUPABASE_REDIRECT_URL__: string;
@@ -63,6 +63,7 @@ function AuthPage() {
   const [needsGrant, setNeedsGrant] = useState(false);
   const [grantBusy, setGrantBusy] = useState(false);
   const [authBg, setAuthBg] = useState<string | null>(null);
+  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -82,11 +83,19 @@ function AuthPage() {
 
   useEffect(() => {
     let cancelled = false;
+    // Reaching the sign-in page means the member wants the portal, so drop any
+    // "viewing the public site" flag set from the Visit website button.
+    try {
+      sessionStorage.removeItem("dmgf:view-site");
+    } catch {
+      /* storage unavailable */
+    }
     (async () => {
       try {
         const { data, error: sessErr } = await supabase.auth.getSession();
         if (sessErr) throw sessErr;
         if (data.session && !cancelled) {
+          setSessionEmail(data.session.user.email ?? null);
           await redirectByRole(data.session.user.email);
           return;
         }
@@ -151,6 +160,7 @@ function AuthPage() {
         }
       }
       if (mounted.current) {
+        setSessionEmail(accountEmail ?? null);
         setNeedsGrant(isOwner);
         setError(
           isOwner
@@ -203,6 +213,19 @@ function AuthPage() {
     }
   }
 
+  async function handleSignOut() {
+    setError(null);
+    setNotice(null);
+    setNeedsGrant(false);
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      /* sign-out still clears the local session */
+    }
+    setSessionEmail(null);
+    setNotice("Signed out. You can sign in with another account.");
+  }
+
   async function handleGrant() {
     setError(null);
     setNotice(null);
@@ -242,11 +265,15 @@ function AuthPage() {
     >
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <img
-            src={logoAsset.url}
-            alt="DMGF"
-            className="h-16 w-16 mx-auto object-contain bg-transparent shadow-none drop-shadow-none"
-          />
+          {/* The box keeps the original 64px rhythm so the heading and card stay
+              exactly where they were while the seal itself is larger. */}
+          <div className="h-16 w-16 mx-auto flex items-end justify-center">
+            <img
+              src={logoAsset.url}
+              alt="DMGF"
+              className="h-24 w-24 object-contain bg-transparent shadow-none drop-shadow-none"
+            />
+          </div>
           <h1 className="mt-4 font-serif text-2xl text-stone-900">
             Deesire Moore Grace Foundation
           </h1>
@@ -256,6 +283,22 @@ function AuthPage() {
         </div>
 
         <div className="bg-white border border-stone-200 rounded-lg shadow-lg p-8">
+          {sessionEmail && (
+            <div className="mb-5 rounded-md border border-stone-200 bg-stone-50 px-4 py-3 flex items-center justify-between gap-3">
+              <div className="min-w-0 text-xs text-stone-600">
+                Signed in as
+                <div className="truncate font-medium text-stone-900">{sessionEmail}</div>
+              </div>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-700 hover:border-red-300 hover:text-red-700 transition"
+              >
+                <LogOut className="h-3.5 w-3.5" /> Sign out
+              </button>
+            </div>
+          )}
+
           <div className="mb-6 text-center">
             <h2 className="font-serif text-xl text-stone-900">Sign In</h2>
             <p className="text-sm text-stone-500 mt-1">Use your assigned staff credentials.</p>

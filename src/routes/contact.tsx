@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero } from "@/components/PageHero";
-import { fetchContentBlocks } from "@/lib/site-data.functions";
+import { fetchContentBlocks, fetchSiteSettings } from "@/lib/site-data.functions";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
 import { site } from "@/lib/site";
@@ -39,10 +39,31 @@ function Contact() {
   const { data: cb } = useQuery({
     queryKey: ["pub", "content", "contact"],
     queryFn: () => fetchContentBlocks({ data: { page: "contact" } }),
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
   const t = (k: string, fb: string) => (cb && cb[k]) || fb;
   const submit = useServerFn(submitForm);
-  const whatsApp = `https://wa.me/${site.phones[2].replace(/[^\d]/g, "")}`;
+  const settingsFn = useServerFn(fetchSiteSettings);
+  const { data: settings } = useQuery({
+    queryKey: ["pub", "settings"],
+    queryFn: () => settingsFn(),
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
+  });
+  const s: Partial<NonNullable<typeof settings>> = settings ?? {};
+  const address = s.address || site.address;
+  const hours = s.hours || site.hours;
+  const email = s.email || site.email;
+  const phones = [s.phone_primary, s.phone_secondary, s.phone_whatsapp].filter(
+    Boolean,
+  ) as string[];
+  const phoneList = phones.length ? phones : [...site.phones];
+  const whatsAppNumber =
+    s.phone_whatsapp || phoneList[phoneList.length - 1] || site.phones[2];
+  const whatsApp = `https://wa.me/${whatsAppNumber.replace(/[^\d]/g, "")}`;
   return (
     <>
       <PageHero
@@ -64,19 +85,19 @@ function Contact() {
       <section className="py-20">
         <div className="mx-auto max-w-7xl px-5 lg:px-10 grid lg:grid-cols-5 gap-10">
           <aside className="lg:col-span-2 space-y-5">
-            <Info icon={MapPin} title="Headquarters">
-              {site.address}
+            <Info icon={MapPin} title={t("info_address_title", "Headquarters")}>
+              {address}
             </Info>
-            <Info icon={Clock} title="Office Hours">
-              {site.hours}
+            <Info icon={Clock} title={t("info_hours_title", "Office Hours")}>
+              {hours}
             </Info>
-            <Info icon={Mail} title="Email">
-              <a href={`mailto:${site.email}`} className="hover:text-gold-deep">
-                {site.email}
+            <Info icon={Mail} title={t("info_email_title", "Email")}>
+              <a href={`mailto:${email}`} className="hover:text-gold-deep">
+                {email}
               </a>
             </Info>
-            <Info icon={Phone} title="Phone">
-              {site.phones.map((p) => (
+            <Info icon={Phone} title={t("info_phone_title", "Phone")}>
+              {phoneList.map((p) => (
                 <div key={p}>
                   <a href={`tel:${p.replace(/\s/g, "")}`} className="hover:text-gold-deep">
                     {p}
@@ -157,7 +178,7 @@ function Contact() {
         <div className="mx-auto max-w-7xl px-5 lg:px-10">
           <div className="rounded-3xl overflow-hidden border shadow-elegant aspect-[16/9]">
             <iframe
-              title="DMGF location"
+              title={t("map_title", "DMGF location")}
               src="https://www.google.com/maps?q=Congo+Town+Monrovia+Liberia&output=embed"
               loading="lazy"
               className="w-full h-full border-0"

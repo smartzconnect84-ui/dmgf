@@ -1,9 +1,10 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@/lib/use-server-fn";
-import { Menu, X, Heart, ChevronDown, Mail, Phone, MapPin, Lock } from "lucide-react";
+import { Menu, X, Heart, ChevronDown, Mail, Phone, MapPin, Lock, LogOut } from "lucide-react";
 import { site } from "@/lib/site";
+import { supabase } from "@/integrations/supabase/client";
 import { fetchSiteSettings, fetchContentBlocks } from "@/lib/site-data.functions";
 import logoAssetSrc from "@/assets/dmgf-logo.png";
 const logoAsset = { url: logoAssetSrc };
@@ -11,28 +12,6 @@ const logo = logoAsset.url;
 
 type NavLeaf = { to: string; label: string; desc?: string };
 type NavItem = NavLeaf | { label: string; children: NavLeaf[] };
-
-const navGroups: NavItem[] = [
-  { to: "/", label: "Home" },
-  {
-    label: "About",
-    children: [
-      { to: "/about", label: "Our Story", desc: "Mission, vision & values" },
-      { to: "/team", label: "Leadership", desc: "Founder, directors & ambassador" },
-      { to: "/ceo-message", label: "CEO Message", desc: "A note from our founder" },
-    ],
-  },
-  { to: "/programs", label: "Programs" },
-
-  {
-    label: "Media",
-    children: [
-      { to: "/events", label: "Events", desc: "Upcoming & past activities" },
-      { to: "/gallery", label: "Gallery", desc: "Photos from the field" },
-      { to: "/news", label: "News", desc: "Stories & announcements" },
-    ],
-  },
-];
 
 function isGroup(item: NavItem): item is { label: string; children: NavLeaf[] } {
   return (item as { children?: NavLeaf[] }).children !== undefined;
@@ -44,18 +23,49 @@ export function Header() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  // Any signed-in member can sign out from the public site, not just from a portal.
+  useEffect(() => {
+    let active = true;
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active) setSessionEmail(data.session?.user.email ?? null);
+      })
+      .catch(() => {});
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSessionEmail(session?.user.email ?? null);
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    setSessionEmail(null);
+    setOpen(false);
+  }
 
   const getSettings = useServerFn(fetchSiteSettings);
   const getContent = useServerFn(fetchContentBlocks);
   const { data: settings } = useQuery({
     queryKey: ["pub", "settings"],
     queryFn: () => getSettings(),
-    staleTime: 60_000,
+
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
   const { data: cb } = useQuery({
     queryKey: ["pub", "content", "header"],
     queryFn: () => getContent({ data: { page: "header" } }),
-    staleTime: 60_000,
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
   const t = (k: string, fb: string) => (cb && cb[k]) || fb;
   const s: Partial<NonNullable<typeof settings>> = settings ?? {};
@@ -67,6 +77,52 @@ export function Header() {
   const brandSub = t("header_brand_sub", "Foundation · Liberia");
   const logoUrl = s.logo_url || logo;
 
+  // Every navigation label is editable in Admin -> Pages & Content -> header.
+  const navGroups: NavItem[] = [
+    { to: "/", label: t("nav_home", "Home") },
+    {
+      label: t("nav_about", "About"),
+      children: [
+        {
+          to: "/about",
+          label: t("nav_about_story", "Our Story"),
+          desc: t("nav_about_story_desc", "Mission, vision & values"),
+        },
+        {
+          to: "/team",
+          label: t("nav_team", "Leadership"),
+          desc: t("nav_team_desc", "Founder, directors & ambassador"),
+        },
+        {
+          to: "/ceo-message",
+          label: t("nav_ceo", "CEO Message"),
+          desc: t("nav_ceo_desc", "A note from our founder"),
+        },
+      ],
+    },
+    { to: "/programs", label: t("nav_programs", "Programs") },
+    {
+      label: t("nav_media", "Media"),
+      children: [
+        {
+          to: "/events",
+          label: t("nav_events", "Events"),
+          desc: t("nav_events_desc", "Upcoming & past activities"),
+        },
+        {
+          to: "/gallery",
+          label: t("nav_gallery", "Gallery"),
+          desc: t("nav_gallery_desc", "Photos from the field"),
+        },
+        {
+          to: "/news",
+          label: t("nav_news", "News"),
+          desc: t("nav_news_desc", "Stories & announcements"),
+        },
+      ],
+    },
+  ];
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
@@ -74,12 +130,28 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Scroll lock that always restores the previous value, closes the drawer when
+  // the viewport grows to the desktop layout, and never leaks between pages.
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    desktop.addEventListener?.("change", onChange);
+    onChange();
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previous;
+      desktop.removeEventListener?.("change", onChange);
     };
   }, [open]);
+
+  useEffect(() => {
+    setOpen(false);
+    setActiveDropdown(null);
+  }, [pathname]);
 
   const openDropdown = (label: string) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -219,13 +291,33 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link
-              to="/auth"
-              className="hidden md:inline-flex items-center gap-1.5 text-xs px-3.5 py-2 text-white/80 border border-white/15 rounded-full hover:text-gold hover:border-gold/60 hover:bg-white/5 transition active:scale-95"
-              title="Staff & admin login"
-            >
-              <Lock className="h-3.5 w-3.5" /> {t("header_staff_login", "Staff Login")}
-            </Link>
+            {sessionEmail ? (
+              <>
+                <Link
+                  to="/auth"
+                  className="hidden md:inline-flex items-center gap-1.5 text-xs px-3.5 py-2 text-white/80 border border-white/15 rounded-full hover:text-gold hover:border-gold/60 hover:bg-white/5 transition active:scale-95"
+                  title="Open your staff or admin portal"
+                >
+                  <Lock className="h-3.5 w-3.5" /> Portal
+                </Link>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="hidden lg:inline-flex items-center gap-1.5 text-xs px-3.5 py-2 text-white/70 border border-white/10 rounded-full hover:text-red-200 hover:border-red-300/50 hover:bg-white/5 transition active:scale-95"
+                  title={`Sign out ${sessionEmail}`}
+                >
+                  <LogOut className="h-3.5 w-3.5" /> Sign out
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/auth"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs px-3.5 py-2 text-white/80 border border-white/15 rounded-full hover:text-gold hover:border-gold/60 hover:bg-white/5 transition active:scale-95"
+                title="Staff & admin login"
+              >
+                <Lock className="h-3.5 w-3.5" /> {t("header_staff_login", "Staff Login")}
+              </Link>
+            )}
             <Link
               to="/volunteer"
               className="btn-fx hidden md:inline-flex text-sm px-4 py-2 text-white/90 border border-gold/40 rounded-full hover:bg-gold/10 hover:border-gold transition active:scale-95"
@@ -253,7 +345,7 @@ export function Header() {
       </div>
 
       <div
-        className={`lg:hidden fixed inset-x-0 top-[68px] bottom-0 bg-ink/98 backdrop-blur-xl border-t border-gold/20 transition-all duration-300 overflow-y-auto ${
+        className={`lg:hidden fixed inset-x-0 top-16 sm:top-[68px] h-[calc(100dvh-4rem)] sm:h-[calc(100dvh-68px)] bg-ink/98 backdrop-blur-xl border-t border-gold/20 transition-all duration-300 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch] ${
           open
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 -translate-y-2 pointer-events-none"
@@ -330,6 +422,15 @@ export function Header() {
           >
             <Lock className="h-3.5 w-3.5" /> {t("header_staff_admin_login", "Staff & Admin Login")}
           </Link>
+          {sessionEmail && (
+            <button
+              type="button"
+              onClick={signOut}
+              className="mt-2 flex items-center justify-center gap-2 py-2.5 border border-white/15 rounded-full text-white/80 text-xs hover:text-red-200 hover:border-red-300/50 transition active:scale-95"
+            >
+              <LogOut className="h-3.5 w-3.5" /> Sign out
+            </button>
+          )}
 
           <div className="mt-8 pt-6 border-t border-white/10 space-y-3 text-sm text-white/65">
             <a href={`mailto:${site.email}`} className="flex items-center gap-2 hover:text-gold">

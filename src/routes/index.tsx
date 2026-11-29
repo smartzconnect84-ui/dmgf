@@ -12,7 +12,7 @@ import {
   GraduationCap,
   Quote,
 } from "lucide-react";
-import { imgWomen, imgYouth, imgChild, imgHealth, imgAdvocacy } from "@/assets/images";
+import { imgWomen, imgYouth, imgChild, imgHealth, imgAdvocacy, imgSchool } from "@/assets/images";
 import { Counter } from "@/components/Counter";
 import { HeroBanners } from "@/components/HeroBanners";
 import { fetchContentBlocks } from "@/lib/site-data.functions";
@@ -21,7 +21,20 @@ import { useServerFn } from "@/lib/use-server-fn";
 import { submitForm } from "@/lib/cms.functions";
 
 export const Route = createFileRoute("/")({
-  beforeLoad: async () => {
+  // `?site=1` is the "Visit website" entry from the portals: it shows the real
+  // public homepage instead of bouncing the signed-in member back to the portal.
+  validateSearch: (search: Record<string, unknown>) => ({
+    site: search.site === "1" ? "1" : undefined,
+  }),
+  beforeLoad: async ({ search }) => {
+    let viewSite = search.site === "1";
+    try {
+      if (viewSite) sessionStorage.setItem("dmgf:view-site", "1");
+      else viewSite = sessionStorage.getItem("dmgf:view-site") === "1";
+    } catch {
+      viewSite = search.site === "1";
+    }
+    if (viewSite) return;
     const { data } = await supabase.auth.getUser();
     if (!data.user) return;
     let profile: { isAdmin?: boolean; isStaff?: boolean } | null = null;
@@ -64,6 +77,9 @@ function Home() {
   const { data: cb } = useQuery({
     queryKey: ["pub", "content", "home"],
     queryFn: () => fetchContentBlocks({ data: { page: "home" } }),
+    staleTime: 0,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
   const t = (k: string, fb: string) => (cb && cb[k]) || fb;
   const submit = useServerFn(submitForm);
@@ -74,7 +90,7 @@ function Home() {
         "program_1_desc",
         "Skills, entrepreneurship, financial literacy and leadership for women across Liberia.",
       ),
-      img: imgWomen,
+      img: t("program_1_image", imgWomen),
       icon: Sparkles,
       to: "/programs",
     },
@@ -84,7 +100,7 @@ function Home() {
         "program_2_desc",
         "Mentorship, career guidance and employment readiness for the next generation of leaders.",
       ),
-      img: imgYouth,
+      img: t("program_2_image", imgYouth),
       icon: Users,
       to: "/programs",
     },
@@ -94,7 +110,7 @@ function Home() {
         "program_3_desc",
         "Educational aid, scholarships, school support and child protection initiatives.",
       ),
-      img: imgChild,
+      img: t("program_3_image", imgChild),
       icon: BookOpen,
       to: "/programs",
     },
@@ -104,7 +120,7 @@ function Home() {
         "program_4_desc",
         "Medical outreach, mental health support and community wellness programs.",
       ),
-      img: imgHealth,
+      img: t("program_4_image", imgHealth),
       icon: Stethoscope,
       to: "/programs",
     },
@@ -114,7 +130,7 @@ function Home() {
         "program_5_desc",
         "Books, supplies, tuition and scholarships for vulnerable learners.",
       ),
-      img: imgChild,
+      img: t("program_5_image", imgSchool),
       icon: GraduationCap,
       to: "/programs",
     },
@@ -124,7 +140,7 @@ function Home() {
         "program_6_desc",
         "Livelihoods, social protection and advocacy for thriving communities.",
       ),
-      img: imgAdvocacy,
+      img: t("program_6_image", imgAdvocacy),
       icon: HomeIcon,
       to: "/programs",
     },
@@ -155,14 +171,52 @@ function Home() {
       ),
     },
   ];
+  // Stat values and suffixes are editable per counter, not just their labels.
+  const statNumber = (key: string, fallback: number) => {
+    const parsed = Number(t(`${key}_value`, "").replace(/,/g, ""));
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+  };
   const stats = [
-    { label: t("stat_lives", "Lives Impacted"), value: 12500, suffix: "+" },
-    { label: t("stat_women", "Women Empowered"), value: 2400, suffix: "+" },
-    { label: t("stat_youth", "Youth Trained"), value: 1800, suffix: "+" },
-    { label: t("stat_children", "Children Supported"), value: 3600, suffix: "+" },
-    { label: t("stat_communities", "Communities Reached"), value: 48, suffix: "" },
-    { label: t("stat_volunteers", "Volunteers Engaged"), value: 320, suffix: "+" },
+    {
+      label: t("stat_lives", "Lives Impacted"),
+      value: statNumber("stat_lives", 12500),
+      suffix: t("stat_lives_suffix", "+"),
+    },
+    {
+      label: t("stat_women", "Women Empowered"),
+      value: statNumber("stat_women", 2400),
+      suffix: t("stat_women_suffix", "+"),
+    },
+    {
+      label: t("stat_youth", "Youth Trained"),
+      value: statNumber("stat_youth", 1800),
+      suffix: t("stat_youth_suffix", "+"),
+    },
+    {
+      label: t("stat_children", "Children Supported"),
+      value: statNumber("stat_children", 3600),
+      suffix: t("stat_children_suffix", "+"),
+    },
+    {
+      label: t("stat_communities", "Communities Reached"),
+      value: statNumber("stat_communities", 48),
+      suffix: t("stat_communities_suffix", ""),
+    },
+    {
+      label: t("stat_volunteers", "Volunteers Engaged"),
+      value: statNumber("stat_volunteers", 320),
+      suffix: t("stat_volunteers_suffix", "+"),
+    },
   ];
+  const ctaAmounts = [1, 2, 3, 4].map((index) => ({
+    amt: t(`cta_amount_${index}`, `$${[25, 50, 100, 250][index - 1]}`),
+    lbl: t(
+      `cta_amount_${index}_desc`,
+      ["School supplies", "Healthcare support", "Youth development", "Community projects"][
+        index - 1
+      ],
+    ),
+  }));
   return (
     <>
       {/* HERO — rotating story banners */}
@@ -247,13 +301,13 @@ function Home() {
                       <p.icon className="h-5 w-5" />
                     </span>
                     <span className="text-[10px] uppercase tracking-[0.25em] text-gold">
-                      Program
+                      {t("program_label", "Program")}
                     </span>
                   </div>
                   <h3 className="font-display text-2xl">{p.title}</h3>
                   <p className="mt-2 text-sm text-white/70 line-clamp-2">{p.desc}</p>
                   <div className="mt-5 inline-flex items-center gap-2 text-sm text-gold">
-                    Learn more{" "}
+                    {t("programs_cta", "Learn more")}{" "}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </div>
                 </div>
@@ -312,12 +366,7 @@ function Home() {
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                {[
-                  { amt: "$25", lbl: "School supplies" },
-                  { amt: "$50", lbl: "Healthcare support" },
-                  { amt: "$100", lbl: "Youth development" },
-                  { amt: "$250", lbl: "Community projects" },
-                ].map((d) => (
+                {ctaAmounts.map((d) => (
                   <div key={d.amt} className="glass rounded-2xl p-5 text-white hover-lift">
                     <div className="font-display text-3xl text-gradient-gold">{d.amt}</div>
                     <div className="text-xs text-white/70 mt-1">{d.lbl}</div>
