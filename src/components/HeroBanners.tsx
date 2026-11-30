@@ -160,14 +160,14 @@ export function HeroBanners() {
             key={`${idx}-${banner.title}`}
             src={getImageSrc(banner, idx)}
             alt={banner.title}
-            loading="eager"
+            loading="lazy"
             decoding="async"
             fetchPriority={idx === 0 ? "high" : "low"}
             onError={() => {
               const key = `${idx}-${banner.img}-${banner.title}`;
               setFailedImages((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
             }}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] will-change-transform ${banner.focus ?? "object-center"} ${
+            className={`hidden md:block absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] will-change-transform ${banner.focus ?? "object-center"} ${
               idx === i ? "opacity-100 animate-hero-zoom-out" : "opacity-0 scale-110"
             }`}
           />
