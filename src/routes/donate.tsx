@@ -16,7 +16,7 @@ export const Route = createFileRoute("/donate")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "Donate · DMGF";
+    const title = cb.seo_title || "Donate · DMG";
     const description =
       cb.seo_description ||
       "Discuss a one-time, monthly, or sponsorship donation supporting women, youth and children in Liberia.";

@@ -1,6 +1,6 @@
 # Dmgf
 
-Build a world-class, donor-focused, nonprofit website for Deesire Moore Grace Foundation (DMGF), a legally registered self-supported nonprofit organization headquartered in Congo Town, Opposite EJS Ministerial Complex, Monrovia, Liberia.
+Build a world-class, donor-focused, nonprofit website for DMG FOUNDATION, INC. (DMG), a legally registered self-supported nonprofit organization headquartered in Congo Town, Opposite EJS Ministerial Complex, Monrovia, Liberia.
 
 The website must combine the elegance of a premium international foundation with the warmth and compassion of a humanitarian organization. It should be visually stunning, highly interactive, mobile-first, fully responsive, donor-friendly, and optimized to attract volunteers, sponsors, partners, and supporters worldwide.
 
@@ -562,7 +562,7 @@ Together, we can transform lives and build stronger communities throughout Liber
 
 FINAL OBJECTIVE
 
-Create a visually stunning, globally competitive nonprofit platform that increases donations, attracts volunteers, showcases measurable impact, strengthens transparency, builds donor confidence, and establishes Deesire Moore Grace Foundation as one of Liberia's most respected and impactful humanitarian organizations.
+Create a visually stunning, globally competitive nonprofit platform that increases donations, attracts volunteers, showcases measurable impact, strengthens transparency, builds donor confidence, and establishes DMG FOUNDATION, INC. as one of Liberia's most respected and impactful humanitarian organizations.
 
 This project was built with [Lovable](https://lovable.dev).
 

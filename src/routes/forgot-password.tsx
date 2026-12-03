@@ -8,7 +8,7 @@ const logoAsset = { url: logoAssetSrc };
 
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
-    meta: [{ title: "Forgot Password · DMGF" }, { name: "robots", content: "noindex,nofollow" }],
+    meta: [{ title: "Forgot Password · DMG" }, { name: "robots", content: "noindex,nofollow" }],
   }),
   component: ForgotPasswordPage,
 });
@@ -65,11 +65,11 @@ function ForgotPasswordPage() {
         <div className="text-center mb-8">
           <img
             src={logoAsset.url}
-            alt="DMGF"
+            alt="DMG"
             className="h-16 w-16 mx-auto object-contain bg-transparent shadow-none drop-shadow-none"
           />
           <h1 className="mt-4 font-serif text-2xl text-stone-900">
-            Deesire Moore Grace Foundation
+            DMG FOUNDATION, INC.
           </h1>
           <p className="text-xs uppercase tracking-[0.3em] text-amber-700 mt-1">
             Staff &amp; Administration

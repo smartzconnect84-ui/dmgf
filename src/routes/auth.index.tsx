@@ -17,7 +17,7 @@ declare const __DMGF_DEV_SUPABASE_REDIRECT_URL__: string;
 
 export const Route = createFileRoute("/auth/")({
   head: () => ({
-    meta: [{ title: "Sign In · DMGF" }, { name: "robots", content: "noindex,nofollow" }],
+    meta: [{ title: "Sign In · DMG" }, { name: "robots", content: "noindex,nofollow" }],
   }),
   component: AuthPage,
 });
@@ -31,7 +31,7 @@ function friendlyAuthError(message: string): string {
   )
     return "Incorrect email or password. Check both and try again.";
   if (m.includes("email not confirmed") || m.includes("email not verified"))
-    return "This email still needs confirmation. Use the confirmation link or ask a DMGF administrator for help.";
+    return "This email still needs confirmation. Use the confirmation link or ask a DMG administrator for help.";
   if (
     m.includes("too many requests") ||
     m.includes("rate limit") ||
@@ -165,7 +165,7 @@ function AuthPage() {
         setError(
           isOwner
             ? "This owner account is signed in but does not have staff access. Repair owner permissions or contact support."
-            : "This account is signed in but does not have staff access. Ask a DMGF administrator to grant access.",
+            : "This account is signed in but does not have staff access. Ask a DMG administrator to grant access.",
         );
       }
     } catch (err) {
@@ -270,12 +270,12 @@ function AuthPage() {
           <div className="h-16 w-16 mx-auto flex items-end justify-center">
             <img
               src={logoAsset.url}
-              alt="DMGF"
+              alt="DMG"
               className="h-24 w-24 object-contain bg-transparent shadow-none drop-shadow-none"
             />
           </div>
           <h1 className="mt-4 font-serif text-2xl text-stone-900">
-            Deesire Moore Grace Foundation
+            DMG FOUNDATION, INC.
           </h1>
           <p className="text-xs uppercase tracking-[0.3em] text-amber-700 mt-1">
             Staff &amp; Administration

@@ -73,8 +73,8 @@ export function Header() {
   const email = s.email || site.email;
   const phones = [s.phone_primary, s.phone_secondary, s.phone_whatsapp].filter(Boolean) as string[];
   const phone = phones.length ? phones[phones.length - 1] : site.phones[2];
-  const brandName = t("header_brand_name", "Deesire Moore Grace Foundation");
-  const brandSub = t("header_brand_sub", "Foundation · Liberia");
+  const brandName = t("header_brand_name", "DMG FOUNDATION, INC.");
+  const brandSub = t("header_brand_sub", "INC. · Liberia");
   const logoUrl = s.logo_url || logo;
 
   // Every navigation label is editable in Admin -> Pages & Content -> header.

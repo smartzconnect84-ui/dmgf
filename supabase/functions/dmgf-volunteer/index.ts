@@ -149,14 +149,14 @@ function welcomeEmailHtml(input: {
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e8dfcc;">
         <tr><td style="background:#121212;padding:28px 32px;text-align:center;">
-          <img src="${input.logoUrl}" alt="Deesire Moore Grace Foundation" width="64" height="64" style="display:block;margin:0 auto 10px;object-fit:contain;" />
-          <div style="color:#c9a227;letter-spacing:3px;font-size:11px;text-transform:uppercase;font-family:Arial,sans-serif;">Deesire Moore Grace Foundation</div>
+          <img src="${input.logoUrl}" alt="DMG FOUNDATION, INC." width="64" height="64" style="display:block;margin:0 auto 10px;object-fit:contain;" />
+          <div style="color:#c9a227;letter-spacing:3px;font-size:11px;text-transform:uppercase;font-family:Arial,sans-serif;">DMG FOUNDATION, INC.</div>
         </td></tr>
         <tr><td style="padding:36px 32px 8px;">
           <h1 style="margin:0 0 16px;font-size:26px;line-height:1.25;color:#121212;">Congratulations, ${name} — you are now part of the team.</h1>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#3d3d3d;font-family:Arial,sans-serif;">
             Your volunteer application has been <strong>reviewed and approved</strong>, and we are delighted to welcome you as an official
-            member of the Deesire Moore Grace Foundation volunteer family.
+            member of the DMG FOUNDATION, INC. volunteer family.
           </p>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#3d3d3d;font-family:Arial,sans-serif;">
             You have been registered under <strong>${area}</strong>. Your profile now appears on our public Volunteer &amp; Membership page,
@@ -174,10 +174,10 @@ function welcomeEmailHtml(input: {
             Thank you for choosing to give your time and heart to communities across Liberia. We are honoured to serve alongside you.
           </p>
           <a href="${input.siteUrl}/volunteer#members" style="display:inline-block;background:#c9a227;color:#121212;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:14px;padding:13px 24px;border-radius:999px;">See the volunteer community</a>
-          <p style="margin:26px 0 0;font-size:14px;line-height:1.7;color:#3d3d3d;font-family:Arial,sans-serif;">With gratitude,<br /><strong>The DMGF Volunteer Team</strong></p>
+          <p style="margin:26px 0 0;font-size:14px;line-height:1.7;color:#3d3d3d;font-family:Arial,sans-serif;">With gratitude,<br /><strong>The DMG Volunteer Team</strong></p>
         </td></tr>
         <tr><td style="padding:22px 32px 30px;border-top:1px solid #eee6d6;font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#777;">
-          Deesire Moore Grace Foundation · Congo Town, Opposite EJS Ministerial Complex, Monrovia, Liberia<br />
+          DMG FOUNDATION, INC. · Congo Town, Opposite EJS Ministerial Complex, Monrovia, Liberia<br />
           <a href="mailto:${input.contactEmail}" style="color:#a9851b;text-decoration:none;">${input.contactEmail}</a>
         </td></tr>
       </table>
@@ -189,7 +189,7 @@ function welcomeEmailHtml(input: {
 function welcomeEmailText(input: { name: string; area: string; siteUrl: string; contactEmail: string }) {
   return `Congratulations, ${input.name}!
 
-Your volunteer application to the Deesire Moore Grace Foundation has been reviewed and approved. You are now an official member of our volunteer team, registered under ${input.area || "Community Outreach"}.
+Your volunteer application to the DMG FOUNDATION, INC. has been reviewed and approved. You are now an official member of our volunteer team, registered under ${input.area || "Community Outreach"}.
 
 Your profile now appears on our Volunteer & Membership page: ${input.siteUrl}/volunteer#members
 
@@ -201,7 +201,7 @@ What happens next:
 Thank you for giving your time and heart to communities across Liberia.
 
 With gratitude,
-The DMGF Volunteer Team
+The DMG Volunteer Team
 ${input.contactEmail}`;
 }
 
@@ -222,13 +222,13 @@ async function sendWelcomeEmail(input: {
         "Email service is not configured yet. Add RESEND_API_KEY to the Supabase Edge Function secrets to send welcome emails automatically.",
     };
   }
-  const from = env("VOLUNTEER_FROM_EMAIL") || "DMGF Volunteers <onboarding@resend.dev>";
+  const from = env("VOLUNTEER_FROM_EMAIL") || "DMG Volunteers <onboarding@resend.dev>";
   const contactEmail = env("VOLUNTEER_CONTACT_EMAIL") || "info24dmgf@gmail.com";
   const payload = {
     from,
     to: [input.email],
     reply_to: contactEmail,
-    subject: "Welcome to the DMGF volunteer team — your application is approved",
+    subject: "Welcome to the DMG volunteer team — your application is approved",
     html: welcomeEmailHtml({
       name: input.name,
       area: input.area,

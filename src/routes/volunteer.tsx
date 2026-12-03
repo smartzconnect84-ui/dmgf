@@ -34,10 +34,10 @@ export const Route = createFileRoute("/volunteer")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "Volunteer & Membership · DMGF";
+    const title = cb.seo_title || "Volunteer & Membership · DMG";
     const description =
       cb.seo_description ||
-      "Join the DMGF volunteer community in Liberia. Apply for community service, internships, mentorship and outreach roles, and become a recognised member of the foundation.";
+      "Join the DMG volunteer community in Liberia. Apply for community service, internships, mentorship and outreach roles, and become a recognised member of the foundation.";
     const ogImage = cb.seo_og_image;
     return {
       meta: [
@@ -335,7 +335,7 @@ function Volunteer() {
             <p className="mt-4 text-muted-foreground leading-relaxed">
               {t(
                 "members_body",
-                "Every volunteer below applied, was reviewed and approved by our team, and is now an official member of the DMGF family.",
+                "Every volunteer below applied, was reviewed and approved by our team, and is now an official member of the DMG family.",
               )}
             </p>
           </div>
@@ -524,7 +524,7 @@ function Volunteer() {
 
                 <div className="mt-4">
                   <label htmlFor="motivation" className="text-sm text-muted-foreground">
-                    {t("label_motivation", "Why do you want to volunteer with DMGF?")}
+                    {t("label_motivation", "Why do you want to volunteer with DMG?")}
                   </label>
                   <textarea
                     id="motivation"
@@ -615,7 +615,7 @@ function Volunteer() {
                     className="mt-1 h-4 w-4 accent-[#c9a227]"
                   />
                   <span>
-                    I confirm this information is accurate, consent to DMGF storing it for volunteer
+                    I confirm this information is accurate, consent to DMG storing it for volunteer
                     coordination, and agree that my name, photo, area of interest and location may appear
                     on the public Volunteer &amp; Membership page if approved.
                   </span>

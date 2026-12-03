@@ -55,10 +55,10 @@ export const Route = createFileRoute("/")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "DMGF · Giving Hope. Empowering Communities. Transforming Lives.";
+    const title = cb.seo_title || "DMG · Giving Hope. Empowering Communities. Transforming Lives.";
     const description =
       cb.seo_description ||
-      "Deesire Moore Grace Foundation — a Liberian nonprofit empowering women, youth and children through education, healthcare, livelihoods and advocacy.";
+      "DMG FOUNDATION, INC. — a Liberian nonprofit empowering women, youth and children through education, healthcare, livelihoods and advocacy.";
     const ogImage = cb.seo_og_image;
     return {
       meta: [
@@ -151,7 +151,7 @@ function Home() {
       role: t("story_1_role", "Entrepreneur, Bomi County"),
       quote: t(
         "story_1_quote",
-        "DMGF gave me the training and seed funding to open my tailoring shop. Today I employ three other women from my community.",
+        "DMG gave me the training and seed funding to open my tailoring shop. Today I employ three other women from my community.",
       ),
     },
     {

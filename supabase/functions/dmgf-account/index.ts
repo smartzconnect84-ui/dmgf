@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 
 /**
- * Account administration for DMGF staff/users.
+ * Account administration for DMG staff/users.
  *
  * Kept separate from `dmgf-api` because it is the only surface that needs the
  * service-role key: creating confirmed accounts, sending reset mail, suspending

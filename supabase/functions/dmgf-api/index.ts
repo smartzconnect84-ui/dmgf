@@ -419,15 +419,15 @@ async function ensureOwner() {
   if (!userId) {
     const password = env("OWNER_INITIAL_PASSWORD");
     if (!password || password.length < 12) throw new ApiError("Owner bootstrap is not configured. Set OWNER_INITIAL_PASSWORD as a Supabase Edge Function secret.", 503);
-    const { data, error: createError } = await admin.auth.admin.createUser({ email: OWNER_EMAIL, password, email_confirm: true, user_metadata: { display_name: "DMGF App Owner" } }); throwIfError(createError); userId = data.user?.id;
-  } else if (!existing?.email_confirmed_at) throwIfError((await admin.auth.admin.updateUserById(userId, { email_confirm: true, user_metadata: { display_name: "DMGF App Owner" } })).error);
+    const { data, error: createError } = await admin.auth.admin.createUser({ email: OWNER_EMAIL, password, email_confirm: true, user_metadata: { display_name: "DMG App Owner" } }); throwIfError(createError); userId = data.user?.id;
+  } else if (!existing?.email_confirmed_at) throwIfError((await admin.auth.admin.updateUserById(userId, { email_confirm: true, user_metadata: { display_name: "DMG App Owner" } })).error);
   if (!userId) throw new ApiError("Unable to provision owner account.", 500);
   await assignRoles(userId, OWNER_ROLES); return { status: "ready", email: OWNER_EMAIL };
 }
 async function ensureSettings() {
   const { data: existing, error } = await admin.from("site_settings").select("id").eq("id", 1).maybeSingle(); throwIfError(error);
   if (existing) return { status: "exists" };
-  const { error: insertError } = await admin.from("site_settings").insert({ id: 1, site_name: "Deesire Moore Grace Foundation", short_name: "DMGF", tagline: "Grace in action — serving communities with love.", address: "Monrovia, Liberia", hours: "Mon–Fri, 9:00–17:00", email: OWNER_EMAIL, phone_primary: null, phone_secondary: null, phone_whatsapp: null, payment_orange_money: null, payment_mtn_momo: null, social_facebook: null, social_instagram: null, social_twitter: null, social_youtube: null, logo_url: null });
+  const { error: insertError } = await admin.from("site_settings").insert({ id: 1, site_name: "DMG FOUNDATION, INC.", short_name: "DMG", tagline: "Grace in action — serving communities with love.", address: "Monrovia, Liberia", hours: "Mon–Fri, 9:00–17:00", email: OWNER_EMAIL, phone_primary: null, phone_secondary: null, phone_whatsapp: null, payment_orange_money: null, payment_mtn_momo: null, social_facebook: null, social_instagram: null, social_twitter: null, social_youtube: null, logo_url: null });
   throwIfError(insertError); return { status: "created" };
 }
 function csv(rows: Record<string, unknown>[]) { const columns = ["page", "block_key", "label", "kind", "value", "sort_order"]; const escape = (value: unknown) => { const text = value == null ? "" : String(value); return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text; }; return [columns.join(","), ...rows.map((row) => columns.map((key) => escape(row[key])).join(","))].join("\n"); }

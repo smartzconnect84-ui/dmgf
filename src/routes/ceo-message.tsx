@@ -15,10 +15,10 @@ export const Route = createFileRoute("/ceo-message")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "CEO Message · Ms. Deesire Moore · DMGF";
+    const title = cb.seo_title || "CEO Message · Ms. Deesire Moore · DMG";
     const description =
       cb.seo_description ||
-      "A personal message from Ms. Deesire Moore, Founder & CEO of the Deesire Moore Grace Foundation.";
+      "A personal message from Ms. Deesire Moore, Founder & CEO of the DMG FOUNDATION, INC.";
     const ogImage = cb.seo_og_image || imgCeo;
     return {
       meta: [
@@ -79,7 +79,7 @@ function CeoMessage() {
               </div>
               <div className="font-display text-2xl mt-1">{t("name", "Ms. Deesire Moore")}</div>
               <div className="text-sm text-muted-foreground mt-1">
-                {t("org_name", "Deesire Moore Grace Foundation")}
+                {t("org_name", "DMG FOUNDATION, INC.")}
               </div>
             </div>
           </div>
@@ -95,7 +95,7 @@ function CeoMessage() {
               <p>
                 {t(
                   "letter_p1",
-                  "Welcome to the Deesire Moore Grace Foundation. What began as a calling has grown into a movement of compassion — a community of donors, volunteers, staff and beneficiaries working together to restore dignity to the most vulnerable across Liberia.",
+                  "Welcome to the DMG FOUNDATION, INC. What began as a calling has grown into a movement of compassion — a community of donors, volunteers, staff and beneficiaries working together to restore dignity to the most vulnerable across Liberia.",
                 )}
               </p>
               <p>
@@ -130,7 +130,7 @@ function CeoMessage() {
                 </span>
                 <br />
                 <span className="text-sm text-muted-foreground">
-                  {t("letter_title_org", "Founder & CEO, Deesire Moore Grace Foundation")}
+                  {t("letter_title_org", "Founder & CEO, DMG FOUNDATION, INC.")}
                 </span>
               </p>
             </div>

@@ -17,10 +17,10 @@ export const Route = createFileRoute("/contact")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "Contact · DMGF";
+    const title = cb.seo_title || "Contact · DMG";
     const description =
       cb.seo_description ||
-      "Reach the Deesire Moore Grace Foundation team in Monrovia, Liberia. Office hours, email, phone numbers and WhatsApp.";
+      "Reach the DMG FOUNDATION, INC. team in Monrovia, Liberia. Office hours, email, phone numbers and WhatsApp.";
     const ogImage = cb.seo_og_image;
     return {
       meta: [
@@ -178,7 +178,7 @@ function Contact() {
         <div className="mx-auto max-w-7xl px-5 lg:px-10">
           <div className="rounded-3xl overflow-hidden border shadow-elegant aspect-[16/9]">
             <iframe
-              title={t("map_title", "DMGF location")}
+              title={t("map_title", "DMG location")}
               src="https://www.google.com/maps?q=Congo+Town+Monrovia+Liberia&output=embed"
               loading="lazy"
               className="w-full h-full border-0"

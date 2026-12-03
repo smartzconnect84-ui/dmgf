@@ -1,4 +1,4 @@
-// Centralized image URLs. Real DMGF field photos replace earlier stock visuals.
+// Centralized image URLs. Real DMG field photos replace earlier stock visuals.
 import womenSrc from "./women-empowerment-real.jpg";
 const women = { url: womenSrc };
 import youthSrc from "./youth-seminar-real.jpg";

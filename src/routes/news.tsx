@@ -14,10 +14,10 @@ export const Route = createFileRoute("/news")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "News & Stories · DMGF";
+    const title = cb.seo_title || "News & Stories · DMG";
     const description =
       cb.seo_description ||
-      "Stories, announcements and field updates from Deesire Moore Grace Foundation.";
+      "Stories, announcements and field updates from DMG FOUNDATION, INC.";
     const ogImage = cb.seo_og_image;
     return {
       meta: [
@@ -81,12 +81,12 @@ function News() {
             img: imgAdvocacy,
             cat: "Advocacy",
             t: "Say No To Drugs march reaches thousands",
-            d: "DMGF volunteers led a powerful awareness walk against substance abuse in Monrovia.",
+            d: "DMG volunteers led a powerful awareness walk against substance abuse in Monrovia.",
           },
           {
             img: imgChild,
             cat: "Announcements",
-            t: "DMGF opens new community center in Congo Town",
+            t: "DMG opens new community center in Congo Town",
             d: "A permanent space for training, counseling and after-school programs.",
           },
         ];

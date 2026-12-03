@@ -15,10 +15,10 @@ export const Route = createFileRoute("/team")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "Our Team · Deesire Moore Grace Foundation";
+    const title = cb.seo_title || "Our Team · DMG FOUNDATION, INC.";
     const description =
       cb.seo_description ||
-      "Meet the leadership of DMGF — Founder & CEO Ms. Deesire Moore, Global Director Mr. Shedrick K. Nungehn, Communication Director, Program Director, Financial Director, Brand Ambassador Ms. Sannah K. Ballah.";
+      "Meet the leadership of DMG — Founder & CEO Ms. Deesire Moore, Global Director Mr. Shedrick K. Nungehn, Communication Director, Program Director, Financial Director, Brand Ambassador Ms. Sannah K. Ballah.";
     const ogImage = cb.seo_og_image || imgCeo;
     return {
       meta: [
@@ -221,7 +221,7 @@ function Team() {
         }
         subtitle={t(
           "hero_subtitle",
-          "Compassionate leaders and dedicated ambassadors carrying DMGF's work across Liberia.",
+          "Compassionate leaders and dedicated ambassadors carrying DMG's work across Liberia.",
         )}
       />
 
@@ -234,7 +234,7 @@ function Team() {
               <div className="relative aspect-square lg:aspect-[4/5] overflow-hidden rounded-3xl bg-ink shadow-elegant">
                 <img
                   src={founder.img}
-                  alt={`${founder.name}, ${founder.role} of DMGF`}
+                  alt={`${founder.name}, ${founder.role} of DMG`}
                   className="h-full w-full object-cover object-top"
                   loading="eager"
                 />
@@ -269,13 +269,13 @@ function Team() {
                   <p className="mt-5 text-muted-foreground leading-relaxed">
                     {t(
                       "founder_bio1",
-                      "A passionate humanitarian and visionary leader, Ms. Deesire Moore founded the Deesire Moore Grace Foundation to restore hope to vulnerable women, youth and children across Liberia. Her work blends compassion with accountability — building programs that empower communities, defend dignity and create real, measurable change.",
+                      "A passionate humanitarian and visionary leader, Ms. Deesire Moore founded the DMG FOUNDATION, INC. to restore hope to vulnerable women, youth and children across Liberia. Her work blends compassion with accountability — building programs that empower communities, defend dignity and create real, measurable change.",
                     )}
                   </p>
                   <p className="mt-4 text-muted-foreground leading-relaxed">
                     {t(
                       "founder_bio2",
-                      "Under her leadership, DMGF has grown into a trusted, self-supported nonprofit reaching thousands of beneficiaries through healthcare outreach, education, women empowerment and youth development.",
+                      "Under her leadership, DMG has grown into a trusted, self-supported nonprofit reaching thousands of beneficiaries through healthcare outreach, education, women empowerment and youth development.",
                     )}
                   </p>
                 </>
@@ -323,7 +323,7 @@ function Team() {
             <span className="text-gold-deep font-medium">
               {t("pictured_event", "MTN Hero of Change 2026")}
             </span>{" "}
-            {t("pictured_suffix", "— representing DMGF on the national stage.")}
+            {t("pictured_suffix", "— representing DMG on the national stage.")}
           </p>
         </div>
       </section>
@@ -340,7 +340,7 @@ function Team() {
           <p className="mt-5 text-muted-foreground max-w-xl mx-auto leading-relaxed">
             {t(
               "join_body",
-              "DMGF is always looking for passionate volunteers, interns and partners who share our vision of transforming lives across Liberia.",
+              "DMG is always looking for passionate volunteers, interns and partners who share our vision of transforming lives across Liberia.",
             )}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">

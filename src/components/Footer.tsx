@@ -60,14 +60,14 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-5 lg:px-10 grid gap-12 md:grid-cols-2 lg:grid-cols-4 relative">
         <div>
           <div className="flex items-center gap-3">
-            <img src={logoUrl} alt="DMGF" className="h-14 w-14 object-contain bg-transparent shadow-none drop-shadow-none" />
+            <img src={logoUrl} alt="DMG" className="h-14 w-14 object-contain bg-transparent shadow-none drop-shadow-none" />
             <div>
               <div className="font-display text-xl text-white">
-                {t("footer_brand_name", "Deesire Moore ")}
-                <span className="text-gradient-gold">{t("footer_brand_highlight", "Grace")}</span>
+                {t("footer_brand_name", "DMG ")}
+                <span className="text-gradient-gold">{t("footer_brand_highlight", "FOUNDATION, INC.")}</span>
               </div>
               <div className="text-[10px] uppercase tracking-[0.25em] text-gold/80 mt-1">
-                {t("footer_brand_sub", "Foundation · Liberia")}
+                {t("footer_brand_sub", "INC. · Liberia")}
               </div>
             </div>
           </div>
@@ -162,7 +162,7 @@ export function Footer() {
         <div>
           {t(
             "footer_copyright",
-            "© {year} Deesire Moore Grace Foundation. All rights reserved.",
+            "© {year} DMG FOUNDATION, INC. All rights reserved.",
           ).replace("{year}", String(new Date().getFullYear()))}
         </div>
         <div className="flex items-center gap-4">

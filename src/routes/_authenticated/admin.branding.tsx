@@ -43,7 +43,7 @@ export function BrandingPage() {
       toast.success(
         value
           ? "Logo saved — header, footer and sign-in page updated"
-          : "Reverted to the bundled DMGF seal",
+          : "Reverted to the bundled DMG seal",
       );
       void qc.invalidateQueries({ queryKey: ["adm", "settings"] });
       void qc.invalidateQueries({ queryKey: ["pub", "settings"] });
@@ -114,7 +114,7 @@ export function BrandingPage() {
           <p className="text-xs text-muted-foreground">
             {savedLogo
               ? "A custom logo is currently live."
-              : "The bundled transparent DMGF seal is live."}
+              : "The bundled transparent DMG seal is live."}
           </p>
         </div>
       </section>
@@ -132,7 +132,7 @@ export function BrandingPage() {
               <img src={preview} alt="Logo preview" className="h-14 w-14 object-contain" />
               <div className="leading-tight">
                 <div className="font-display text-base text-white">
-                  Deesire Moore Grace Foundation
+                  DMG FOUNDATION, INC.
                 </div>
                 <div className="text-[10px] uppercase tracking-[0.25em] text-gold/80 mt-0.5">
                   Foundation · Liberia

@@ -12,10 +12,10 @@ export const Route = createFileRoute("/privacy")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "Privacy Policy · DMGF";
+    const title = cb.seo_title || "Privacy Policy · DMG";
     const description =
       cb.seo_description ||
-      "How Deesire Moore Grace Foundation collects, uses and protects your information.";
+      "How DMG FOUNDATION, INC. collects, uses and protects your information.";
     return {
       meta: [
         { title },

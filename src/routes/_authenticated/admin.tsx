@@ -3,7 +3,7 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
-    meta: [{ title: "Admin · DMGF" }, { name: "robots", content: "noindex,nofollow" }],
+    meta: [{ title: "Admin · DMG" }, { name: "robots", content: "noindex,nofollow" }],
   }),
   component: () => (
     <AdminLayout>

@@ -1,6 +1,6 @@
 export const site = {
-  name: "Deesire Moore Grace Foundation",
-  short: "DMGF",
+  name: "DMG FOUNDATION, INC.",
+  short: "DMG",
   tagline: "Giving Hope. Empowering Communities. Transforming Lives.",
   address: "Congo Town, Opposite EJS Ministerial Complex, Monrovia, Liberia",
   hours: "Monday – Saturday · 9:00 AM – 5:00 PM",

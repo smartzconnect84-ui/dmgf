@@ -25,7 +25,7 @@ export const Route = createFileRoute("/gallery")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "Gallery · DMGF";
+    const title = cb.seo_title || "Gallery · DMG";
     const description =
       cb.seo_description ||
       "Photos and stories from the field — communities, programs and transformation.";
@@ -69,7 +69,7 @@ function Gallery() {
           c: "MTN Hero of Change · 2026",
         },
         { src: imgWomen, t: "Women Empowerment · Graduation Edition", c: "Monrovia · 2025" },
-        { src: imgYouth, t: "Youth Seminar & Training", c: "DMGF HQ · Monrovia" },
+        { src: imgYouth, t: "Youth Seminar & Training", c: "DMG HQ · Monrovia" },
       ];
   return (
     <>

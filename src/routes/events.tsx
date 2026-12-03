@@ -14,10 +14,10 @@ export const Route = createFileRoute("/events")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "Events · DMGF";
+    const title = cb.seo_title || "Events · DMG";
     const description =
       cb.seo_description ||
-      "Upcoming fundraisers, outreach programs, workshops and conferences from Deesire Moore Grace Foundation.";
+      "Upcoming fundraisers, outreach programs, workshops and conferences from DMG FOUNDATION, INC.";
     const ogImage = cb.seo_og_image;
     return {
       meta: [
@@ -115,7 +115,7 @@ function Events() {
         <div className="mx-auto max-w-3xl px-5 lg:px-10 text-center">
           <Calendar className="h-10 w-10 text-gold mx-auto mb-4" />
           <h2 className="font-display text-3xl">
-            {t("host_heading", "Hosting an event for DMGF?")}
+            {t("host_heading", "Hosting an event for DMG?")}
           </h2>
           <p className="text-muted-foreground mt-3">
             {t(

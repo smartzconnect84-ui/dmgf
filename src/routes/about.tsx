@@ -14,7 +14,7 @@ export const Route = createFileRoute("/about")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "About · Deesire Moore Grace Foundation";
+    const title = cb.seo_title || "About · DMG FOUNDATION, INC.";
     const description =
       cb.seo_description ||
       "Who we are: a legally registered Liberian nonprofit dedicated to empowering women, youth and children through compassion, integrity and accountability.";
@@ -88,7 +88,7 @@ function About() {
               <p>
                 {t(
                   "story_p1",
-                  "Deesire Moore Grace Foundation (DMGF) is a legally registered self-supported nonprofit organization dedicated to giving hope and empowering women, youth and children through impactful community initiatives and sustainable development programs.",
+                  "DMG FOUNDATION, INC. is a legally registered self-supported nonprofit organization dedicated to giving hope and empowering women, youth and children through impactful community initiatives and sustainable development programs.",
                 )}
               </p>
               <p>
@@ -172,12 +172,12 @@ function About() {
               <div key={role} className="rounded-2xl border bg-card hover-lift overflow-hidden">
                 <div className="aspect-[4/5] bg-gradient-to-br from-gold-soft/60 to-ink/80 relative">
                   <div className="absolute inset-0 grid place-items-center text-white/40 font-display text-6xl">
-                    DMGF
+                    DMG
                   </div>
                 </div>
                 <div className="p-5">
                   <div className="text-[10px] uppercase tracking-[0.2em] text-gold-deep">
-                    {t("team_label", "DMGF Team")}
+                    {t("team_label", "DMG Team")}
                   </div>
                   <div className="font-display text-lg mt-1">{role}</div>
                 </div>

@@ -18,7 +18,7 @@ export const Route = createFileRoute("/reset-password")({
     recovery: search.recovery === true || search.recovery === "true" || search.recovery === "1",
   }),
   head: () => ({
-    meta: [{ title: "Reset Password · DMGF" }, { name: "robots", content: "noindex,nofollow" }],
+    meta: [{ title: "Reset Password · DMG" }, { name: "robots", content: "noindex,nofollow" }],
   }),
   component: ResetPage,
 });
@@ -218,7 +218,7 @@ function ResetPage() {
               {checkingLink
                 ? "Verifying your secure reset link…"
                 : ready
-                  ? "Choose a new password for your DMGF account."
+                  ? "Choose a new password for your DMG account."
                   : "Open the reset link from your email to continue."}
             </p>
 

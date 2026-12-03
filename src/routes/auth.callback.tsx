@@ -11,7 +11,7 @@ export const Route = createFileRoute("/auth/callback")({
   }),
   head: () => ({
     meta: [
-      { title: "Verifying Reset Link · DMGF" },
+      { title: "Verifying Reset Link · DMG" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),

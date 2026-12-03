@@ -1,4 +1,4 @@
-// DMGF service worker.
+// DMG service worker.
 //
 // Pages and code assets are NETWORK-FIRST: a returning visitor always gets the
 // current deploy when online, and the cached copy is only used offline. The old

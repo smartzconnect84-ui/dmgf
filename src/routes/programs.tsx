@@ -67,7 +67,7 @@ const campaigns = [
     title: "Breast Cancer Campaign 2025",
     tag: "Every Story is Unique, Every Journey Matters",
     date: "October 30–31, 2025",
-    location: "DMGF · 540 Junction · Montserrado & Grand Bassa",
+    location: "DMG · 540 Junction · Montserrado & Grand Bassa",
     summary:
       "One featured flyer for healthcare support, taking breast-cancer awareness and early-detection education into communities.",
   },
@@ -103,7 +103,7 @@ export const Route = createFileRoute("/programs")({
   },
   head: ({ loaderData }) => {
     const cb = (loaderData as Record<string, string>) || {};
-    const title = cb.seo_title || "Programs · DMGF";
+    const title = cb.seo_title || "Programs · DMG";
     const description =
       cb.seo_description ||
       "Women empowerment, youth development, child welfare, healthcare support, education and community rehabilitation programs across Liberia.";
