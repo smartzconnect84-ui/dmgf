@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@/lib/use-server-fn";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -10,9 +10,11 @@ import {
 } from "@/lib/cms.functions";
 import { setPublished as setPublishedRecord } from "@/lib/records";
 import { PublishToggle } from "@/components/admin/PublishToggle";
-import { Plus, Trash2, Save, Loader2, X, User } from "lucide-react";
+import { Plus, Trash2, Save, Loader2, X, User, Search, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { initialsOf, listStaffDirectory, type StaffDirectoryEntry } from "@/lib/staff.functions";
+import { roleLabel } from "@/lib/staff-access";
 
 export const Route = createFileRoute("/_authenticated/admin/team")({
   component: TeamPage,
@@ -54,9 +56,47 @@ export function TeamPage() {
   const upsert = useServerFn(adminUpsertTeam);
   const del = useServerFn(adminDeleteTeam);
   const [edit, setEdit] = useState<Member | null>(null);
+  const [staffSearch, setStaffSearch] = useState("");
   const publicKey = PUBLIC_QUERY_KEYS.team_members;
 
   const { data } = useQuery({ queryKey: ["adm", "team"], queryFn: () => list() });
+  const directoryFn = useServerFn(listStaffDirectory);
+  const { data: staff } = useQuery({
+    queryKey: ["staff-directory"],
+    queryFn: () => directoryFn(),
+    staleTime: 60_000,
+  });
+
+  // A staff member already on the public page is matched by e-mail, the only
+  // field both the profile and the Team row share.
+  const teamByEmail = new Map(
+    (data ?? [])
+      .filter((member) => member.email?.trim())
+      .map((member) => [member.email!.trim().toLowerCase(), member]),
+  );
+  const staffTerm = staffSearch.trim().toLowerCase();
+  const staffProfiles = (staff ?? []).filter((member) => {
+    if (!staffTerm) return true;
+    return [member.name, member.email, member.jobTitle, member.department, member.location]
+      .filter(Boolean)
+      .some((value) => String(value).toLowerCase().includes(staffTerm));
+  });
+
+  /** Open the editor with the profile's photo, name and title already filled in. */
+  function addFromProfile(member: StaffDirectoryEntry) {
+    const existing = teamByEmail.get(member.email.trim().toLowerCase());
+    const fallbackRole = member.roles[0] ? roleLabel(member.roles[0]) : "Staff";
+    setEdit({
+      id: existing?.id,
+      name: member.name,
+      role_title: member.jobTitle?.trim() || existing?.role_title || fallbackRole,
+      photo_url: member.avatarUrl ?? existing?.photo_url ?? "",
+      bio: existing?.bio ?? "",
+      email: member.email,
+      sort_order: existing?.sort_order ?? (data?.length ?? 0) + 1,
+      is_active: existing?.is_active ?? true,
+    });
+  }
 
   const save = useMutation({
     mutationFn: (m: Member) => upsert({ data: m }),
@@ -106,6 +146,92 @@ export function TeamPage() {
           <Plus className="h-4 w-4" /> Add member
         </button>
       </div>
+
+      {(staff?.length ?? 0) > 0 && (
+        <section className="bg-white border border-border rounded-2xl overflow-hidden">
+          <header className="px-5 py-3 bg-ink text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-xs uppercase tracking-[0.25em] text-gold">
+                Publish staff profiles
+              </div>
+              <div className="text-[11px] text-white/60 mt-1">
+                Each member uploads their photo in My Account; pick them here to add or refresh
+                their public Team profile.
+              </div>
+            </div>
+            <Link
+              to="/staff/profile"
+              className="inline-flex items-center gap-1.5 text-[11px] border border-gold/40 text-gold px-3 py-1.5 rounded-full hover:bg-gold/10"
+            >
+              <User className="h-3 w-3" /> My Account
+            </Link>
+          </header>
+          <div className="p-5 space-y-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                value={staffSearch}
+                onChange={(e) => setStaffSearch(e.target.value)}
+                placeholder="Search staff by name, title or department"
+                className="w-full rounded-lg border border-border pl-9 pr-3 py-2 text-sm bg-white outline-none focus:border-gold"
+              />
+            </div>
+            <div className="grid sm:grid-cols-2 gap-2">
+              {staffProfiles.map((member) => {
+                const existing = teamByEmail.get(member.email.trim().toLowerCase());
+                return (
+                  <div
+                    key={member.id}
+                    className="flex items-center gap-3 border border-border rounded-xl p-3"
+                  >
+                    {member.avatarUrl ? (
+                      <img
+                        src={member.avatarUrl}
+                        alt=""
+                        className="h-11 w-11 rounded-full object-cover border border-gold/30 shrink-0"
+                      />
+                    ) : (
+                      <span className="h-11 w-11 rounded-full grid place-items-center bg-ink text-gold text-xs shrink-0">
+                        {initialsOf(member.name)}
+                      </span>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium truncate">{member.name}</div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        {member.jobTitle || member.roles.map(roleLabel).join(" · ") || "Staff"}
+                      </div>
+                      {existing && (
+                        <div className="text-[10px] uppercase tracking-wider text-gold-deep mt-0.5">
+                          {existing.is_active ? "On Team page" : "Unpublished"}
+                        </div>
+                      )}
+                      {!existing && !member.avatarUrl && (
+                        <div className="text-[10px] text-muted-foreground mt-0.5">
+                          No photo yet — add one in My Account
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => addFromProfile(member)}
+                      className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-border hover:border-gold hover:text-gold shrink-0"
+                    >
+                      <UserPlus className="h-3 w-3" />
+                      {existing ? (existing.is_active ? "Update" : "Republish") : "Add"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            {staffProfiles.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                {staff && staff.length === 0
+                  ? "No staff profiles yet."
+                  : "No staff match that search."}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
 
       <div className="grid sm:grid-cols-2 gap-3">
         {data?.map((m) => (
@@ -176,7 +302,7 @@ export function TeamPage() {
                 value={edit.photo_url ?? ""}
                 onChange={(v) => setEdit({ ...edit, photo_url: v })}
                 folder="team"
-                hint="Square or portrait crop, ideally 800×800+."
+                hint="Upload a square or portrait photo (800×800+). Clear it to show initials instead."
               />
               <F l="Email" v={edit.email ?? ""} on={(v) => setEdit({ ...edit, email: v })} />
               <F l="Bio" v={edit.bio ?? ""} on={(v) => setEdit({ ...edit, bio: v })} textarea />
