@@ -154,7 +154,7 @@ export function HeroBanners() {
 
   return (
     <section className="relative bg-ink text-white">
-      <div className="relative min-h-[100svh] overflow-hidden">
+      <div className="relative md:min-h-[100svh] overflow-hidden">
         {banners.map((banner, idx) => (
           <img
             key={`${idx}-${banner.title}`}
@@ -175,7 +175,7 @@ export function HeroBanners() {
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/20" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/40 to-transparent" />
 
-        <div className="relative h-full min-h-[100svh] mx-auto max-w-7xl px-5 lg:px-10 flex items-end pb-20 pt-40 lg:pb-28">
+        <div className="relative h-full md:min-h-[100svh] mx-auto max-w-7xl px-5 lg:px-10 flex items-end pb-16 pt-28 md:pb-20 md:pt-40 lg:pb-28">
           <div className="max-w-3xl">
             <div
               key={`eb-${i}`}
@@ -225,20 +225,20 @@ export function HeroBanners() {
         <button
           aria-label="Previous banner"
           onClick={() => setI((p) => (p - 1 + n) % n)}
-          className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 h-10 w-10 sm:h-12 sm:w-12 grid place-items-center rounded-full glass border border-white/15 hover:border-gold/60 hover:text-gold transition"
+          className="hidden md:grid absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 h-10 w-10 sm:h-12 sm:w-12 place-items-center rounded-full glass border border-white/15 hover:border-gold/60 hover:text-gold transition"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
         <button
           aria-label="Next banner"
           onClick={() => setI((p) => (p + 1) % n)}
-          className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 h-10 w-10 sm:h-12 sm:w-12 grid place-items-center rounded-full glass border border-white/15 hover:border-gold/60 hover:text-gold transition"
+          className="hidden md:grid absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 h-10 w-10 sm:h-12 sm:w-12 place-items-center rounded-full glass border border-white/15 hover:border-gold/60 hover:text-gold transition"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
 
         {/* Dots */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2">
+        <div className="absolute bottom-4 md:bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2">
           {banners.map((_, idx) => (
             <button
               key={idx}
